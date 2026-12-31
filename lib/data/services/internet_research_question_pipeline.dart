@@ -51,17 +51,38 @@ class InternetResearchQuestionPipeline {
     if (sourceTitle.trim().isEmpty) {
       throw ArgumentError('Provide a source title so the generated questions can be attributed.');
     }
-    final drafts = await _generator.generate(
-      subject: subject,
-      topic: topic,
-      evidenceText: text.substring(0, text.length > 30000 ? 30000 : text.length),
-      sourceTitle: sourceTitle,
-      sourceReference: uri.toString(),
-      sourceDate: sourceDate,
-      sourceType: QuestionSourceType.internetResearch,
-      count: count,
+    final jobId = 'web-job-${DateTime.now().microsecondsSinceEpoch}';
+    await _repository.saveGenerationJob(
+      id: jobId, sourceType: QuestionSourceType.internetResearch,
+      sourceReference: uri.toString(), subject: subject, topic: topic,
+      status: 'running', requestedCount: count,
     );
-    return _repository.insertBatch(drafts);
+    try {
+      final drafts = await _generator.generate(
+        subject: subject,
+        topic: topic,
+        evidenceText: text.substring(0, text.length > 30000 ? 30000 : text.length),
+        sourceTitle: sourceTitle,
+        sourceReference: uri.toString(),
+        sourceDate: sourceDate,
+        sourceType: QuestionSourceType.internetResearch,
+        count: count,
+      );
+      final result = await _repository.insertBatch(drafts);
+      await _repository.saveGenerationJob(
+        id: jobId, sourceType: QuestionSourceType.internetResearch,
+        sourceReference: uri.toString(), subject: subject, topic: topic,
+        status: 'completed', requestedCount: count, acceptedCount: result.inserted,
+      );
+      return result;
+    } catch (error) {
+      await _repository.saveGenerationJob(
+        id: jobId, sourceType: QuestionSourceType.internetResearch,
+        sourceReference: uri.toString(), subject: subject, topic: topic,
+        status: 'failed', requestedCount: count, errorMessage: error.toString(),
+      );
+      rethrow;
+    }
   }
 
   void close() => _client.close();
