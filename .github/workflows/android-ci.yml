@@ -78,10 +78,10 @@ jobs:
           if "compileSdkVersion(36)" not in text:
               text += """
 
-          // Set the SDK as soon as each Android library plugin is applied.
-          subprojects {
-              plugins.withId("com.android.library") {
-                  val androidExtension = extensions.findByName("android")
+          // Apply the final SDK value after plugin build scripts have configured libraries.
+          gradle.projectsEvaluated {
+              rootProject.subprojects.forEach { subproject ->
+                  val androidExtension = subproject.extensions.findByName("android")
                   if (androidExtension != null) {
                       val setter = androidExtension.javaClass.methods.firstOrNull {
                           it.name == "setCompileSdk" && it.parameterCount == 1
