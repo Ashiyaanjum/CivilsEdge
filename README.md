@@ -24,3 +24,24 @@ Android-first Flutter app for UPSC Civil Services Prelims preparation.
 
 ## Build
 GitHub Actions builds and tests the Android APK on pushes to main. The artifact is named `upsc-quiz-master-android-apk`.
+
+## Source structure
+
+The Flutter source is organised by responsibility:
+
+```text
+lib/
+  app/                  Application shell, navigation and theme
+  core/
+    constants/          Shared API and archive endpoints
+    theme/              Brand colour tokens
+  data/
+    models/             Typed domain models and starter question data
+  features/
+    notes/              Local study-file import and management
+    practice/           Offline multiple-choice practice
+    question_bank/      Online paper and question catalogue
+  main.dart             Minimal application entry point
+```
+
+Feature screens own their presentation and feature-specific behaviour. Shared models, endpoint constants and theme values live outside the screens so they can be reused and tested independently. New functionality should follow the same structure rather than expanding the entry point.
