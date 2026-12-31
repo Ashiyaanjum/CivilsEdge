@@ -58,6 +58,22 @@ class _HomeScreenState extends State<HomeScreen> {
     }
   }
 
+  Future<void> resetProgress() async {
+    try {
+      await progressRepository.reset();
+      if (!mounted) return;
+      setState(() {
+        answered = 0;
+        correct = 0;
+      });
+    } catch (_) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Could not reset saved progress.')),
+      );
+    }
+  }
+
   void recordAnswer(int questionIndex, bool isCorrect) {
     setState(() {
       answered++;
@@ -81,7 +97,11 @@ class _HomeScreenState extends State<HomeScreen> {
       1 => PracticeScreen(onResult: recordAnswer),
       2 => const OnlineBankScreen(),
       3 => const NotesScreen(),
-      _ => ProgressScreen(answered: answered, correct: correct),
+      _ => ProgressScreen(
+          answered: answered,
+          correct: correct,
+          onReset: resetProgress,
+        ),
     };
 
     return Scaffold(
