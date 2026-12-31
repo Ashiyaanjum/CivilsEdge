@@ -1,7 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 import 'package:archive/archive.dart';
-import 'package:pdf_text/pdf_text.dart';
+import 'package:read_pdf_text/read_pdf_text.dart';
 import 'package:xml/xml.dart';
 import '../models/question_record.dart';
 import 'question_bank_repository.dart';
@@ -34,8 +34,7 @@ class NoteQuestionPipeline {
         text = await file.readAsString();
         break;
       case 'pdf':
-        final document = await PDFDoc.fromFile(file);
-        text = await document.text;
+        text = await ReadPdfText.getPDFtext(filePath);
         break;
       case 'docx':
         text = await _extractOfficeXml(file, 'word/document.xml', 't');
