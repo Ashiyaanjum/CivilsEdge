@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'app_theme.dart';
+import '../core/theme/app_colors.dart';
 import '../features/notes/notes_screen.dart';
 import '../features/practice/practice_screen.dart';
 import '../features/question_bank/online_bank_screen.dart';
