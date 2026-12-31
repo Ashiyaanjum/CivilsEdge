@@ -105,7 +105,7 @@ class _PracticeScreenState extends State<PracticeScreen> {
         if (!submitted)
           TextButton(
             onPressed: () => setState(() {
-              index = (index + 1) % starterQuestions.length;
+              index = (index + 1) % questions.length;
               selected = null;
             }),
             child: const Text('Skip question'),
