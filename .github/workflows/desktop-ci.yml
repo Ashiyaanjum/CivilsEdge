@@ -1,0 +1,98 @@
+name: Desktop CI
+
+on:
+  push:
+    branches: [main, "feature/**"]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: desktop-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  desktop-build:
+    name: ${{ matrix.platform }} quality and build
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - platform: Windows
+            os: windows-latest
+            build_command: flutter build windows --release
+            artifact_path: build/windows/x64/runner/Release
+            artifact_name: upsc-quiz-master-windows-x64
+          - platform: macOS
+            os: macos-latest
+            build_command: flutter build macos --release
+            artifact_path: build/macos/Build/Products/Release/UPSC\ Quiz\ Master.app
+            artifact_name: upsc-quiz-master-macos
+          - platform: Linux
+            os: ubuntu-latest
+            build_command: flutter build linux --release
+            artifact_path: build/linux/x64/release/bundle
+            artifact_name: upsc-quiz-master-linux-x64
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Install Linux desktop build dependencies
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y clang cmake ninja-build pkg-config libgtk-3-dev libstdc++-12-dev
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Generate desktop host projects
+        run: flutter create --platforms=windows,macos,linux --org com.upscquizmaster .
+
+      - name: Resolve dependencies
+        run: flutter pub get
+
+      - name: Check formatting
+        run: dart format --output=none --set-exit-if-changed lib test
+
+      - name: Static analysis
+        run: flutter analyze --no-fatal-infos
+
+      - name: Run tests
+        run: flutter test --reporter expanded
+
+      - name: Build desktop release
+        run: ${{ matrix.build_command }}
+
+      - name: Package Windows application
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: Compress-Archive -Path "build/windows/x64/runner/Release/*" -DestinationPath "upsc-quiz-master-windows-x64.zip"
+
+      - name: Package macOS application
+        if: runner.os == 'macOS'
+        run: ditto -c -k --sequesterRsrc --keepParent "build/macos/Build/Products/Release/UPSC Quiz Master.app" "upsc-quiz-master-macos.zip"
+
+      - name: Package Linux application
+        if: runner.os == 'Linux'
+        run: tar -czf upsc-quiz-master-linux-x64.tar.gz -C build/linux/x64/release bundle
+
+      - name: Upload desktop artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.artifact_name }}
+          path: |
+            upsc-quiz-master-windows-x64.zip
+            upsc-quiz-master-macos.zip
+            upsc-quiz-master-linux-x64.tar.gz
+          if-no-files-found: error
+          retention-days: 14
