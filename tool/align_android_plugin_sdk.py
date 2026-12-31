@@ -56,7 +56,13 @@ def patch_gradle_file(path: Path) -> bool:
                 source,
             )
         if count == 0:
-            source = insert_compile_sdk(source, "compileSdkVersion 36")
+            source, count = re.subn(
+                r"(?m)^(\s*)compileSdk\s+.*$",
+                r"\1compileSdk 36",
+                source,
+            )
+        if count == 0:
+            source = insert_compile_sdk(source, "compileSdk 36")
 
     if source != original:
         path.write_text(source)
