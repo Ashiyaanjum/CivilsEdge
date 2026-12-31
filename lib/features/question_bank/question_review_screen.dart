@@ -48,7 +48,7 @@ class _QuestionReviewScreenState extends State<QuestionReviewScreen> {
       child: Text('No questions are waiting for review. New imported and AI-drafted questions appear here.'),
     ));
     return ListView(padding: const EdgeInsets.all(16), children: [
-      Text('Review queue · \${_items.length}', style: const TextStyle(fontSize: 22, fontWeight: FontWeight.bold)),
+      Text('Review queue · ${_items.length}', style: const TextStyle(fontSize: 22, fontWeight: FontWeight.bold)),
       const SizedBox(height: 6),
       const Text('Approval is a human editorial action. Check the original source and every answer statement before activating a question.',
         style: TextStyle(color: Colors.grey)),
@@ -64,11 +64,11 @@ class _QuestionReviewScreenState extends State<QuestionReviewScreen> {
           Text(q.prompt, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
           const SizedBox(height: 8),
           ...List.generate(q.options.length, (i) => Text(
-            '\${i + 1}. \${q.options[i]}\${i == q.correctOption ? '  ✓ proposed answer' : ''}')),
+            '${i + 1}. ${q.options[i]}${i == q.correctOption ? '  ✓ proposed answer' : ''}')),
           const SizedBox(height: 8),
           Text(q.explanation),
           const SizedBox(height: 8),
-          Text('Source: \${q.sourceTitle}\n\${q.sourceReference}',
+          Text('Source: ${q.sourceTitle}\n${q.sourceReference}',
             style: const TextStyle(fontSize: 12, color: Colors.grey)),
           if (q.reviewNote.isNotEmpty) Padding(
             padding: const EdgeInsets.only(top: 6),
