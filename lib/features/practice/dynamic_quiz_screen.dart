@@ -233,6 +233,7 @@ class _DynamicQuizScreenState extends State<DynamicQuizScreen> {
 
   Widget _buildSetup({bool emptyRevision = false}) {
     final subjects = ['All subjects', ...starterSubjects];
+    final counts = {10, 20, 30, 50, 100, _requestedCount}.toList()..sort();
     return ListView(padding: const EdgeInsets.all(18), children: [
       const Text('Dynamic question bank', style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold)),
       const SizedBox(height: 8),
@@ -258,7 +259,7 @@ class _DynamicQuizScreenState extends State<DynamicQuizScreen> {
       DropdownButtonFormField<int>(
         value: _requestedCount,
         decoration: const InputDecoration(labelText: 'Question count', border: OutlineInputBorder()),
-        items: const [10, 20, 30, 50, 100].map((n) => DropdownMenuItem(value: n, child: Text('$n questions'))).toList(),
+        items: counts.map((n) => DropdownMenuItem(value: n, child: Text('$n questions'))).toList(),
         onChanged: (value) => setState(() => _requestedCount = value ?? 50),
       ),
       const SizedBox(height: 10),
@@ -266,7 +267,7 @@ class _DynamicQuizScreenState extends State<DynamicQuizScreen> {
         decoration: const InputDecoration(labelText: 'Custom count (optional)', border: OutlineInputBorder()),
         onChanged: (value) {
           final parsed = int.tryParse(value);
-          if (parsed != null && parsed > 0) _requestedCount = parsed.clamp(1, 200);
+          if (parsed != null && parsed > 0) setState(() => _requestedCount = parsed.clamp(1, 200));
         }),
       if (emptyRevision) const Padding(
         padding: EdgeInsets.only(top: 12),
