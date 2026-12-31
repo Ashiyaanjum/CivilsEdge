@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import 'app_theme.dart';
+import '../core/constants/app_constants.dart';
 import '../features/dashboard/dashboard_screen.dart';
 import '../features/notes/notes_screen.dart';
 import '../features/practice/practice_screen.dart';
@@ -74,6 +76,10 @@ class _HomeScreenState extends State<HomeScreen> {
               applicationVersion: '1.1.0',
               children: const [
                 Text('Online question catalogue and a private, on-device notes library. Internet is required to refresh online data.'),
+                TextButton(
+                  onPressed: () => launchUrl(Uri.parse(privacyPolicyUrl), mode: LaunchMode.externalApplication),
+                  child: Text('Privacy policy'),
+                ),
               ],
             ),
             icon: const Icon(Icons.info_outline),
