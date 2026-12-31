@@ -22,6 +22,7 @@ class InternetResearchQuestionPipeline {
     required String topic,
     required String sourceTitle,
     required String sourceDate,
+    QuestionSourceType sourceType = QuestionSourceType.internetResearch,
     int count = 10,
   }) async {
     final uri = Uri.tryParse(url);
@@ -53,7 +54,7 @@ class InternetResearchQuestionPipeline {
     }
     final jobId = 'web-job-${DateTime.now().microsecondsSinceEpoch}';
     await _repository.saveGenerationJob(
-      id: jobId, sourceType: QuestionSourceType.internetResearch,
+      id: jobId, sourceType: sourceType,
       sourceReference: uri.toString(), subject: subject, topic: topic,
       status: 'running', requestedCount: count,
     );
@@ -65,7 +66,7 @@ class InternetResearchQuestionPipeline {
         sourceTitle: sourceTitle,
         sourceReference: uri.toString(),
         sourceDate: sourceDate,
-        sourceType: QuestionSourceType.internetResearch,
+        sourceType: sourceType,
         count: count,
       );
       final result = await _repository.insertBatch(drafts);
