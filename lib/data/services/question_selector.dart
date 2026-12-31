@@ -17,9 +17,12 @@ class QuestionSelector {
   }) {
     if (count <= 0) return const [];
     final rng = random ?? Random();
-    final pool = available.where((q) => q.isReadyForPractice &&
-      (subject == null || q.subject == subject) &&
-      (topic == null || q.topic == topic)).toList();
+    final pool = available
+        .where((q) =>
+            q.isReadyForPractice &&
+            (subject == null || q.subject == subject) &&
+            (topic == null || q.topic == topic))
+        .toList();
     if (pool.isEmpty) return const [];
     final unseen = pool.where((q) => !attemptedIds.contains(q.id)).toList();
     final incorrect = pool.where((q) => incorrectIds.contains(q.id)).toList();
@@ -28,7 +31,8 @@ class QuestionSelector {
     void addBalanced(List<QuestionRecord> source) {
       final buckets = <QuestionDifficulty, List<QuestionRecord>>{
         for (final difficulty in QuestionDifficulty.values)
-          difficulty: (source.where((q) => q.difficulty == difficulty).toList()..shuffle(rng)),
+          difficulty: (source.where((q) => q.difficulty == difficulty).toList()
+            ..shuffle(rng)),
       };
       // A round-robin order avoids a quiz being dominated by one difficulty
       // when the pool has enough variety. Missing levels are simply skipped.
@@ -54,6 +58,7 @@ class QuestionSelector {
         }
       }
     }
+
     addBalanced(unseen);
     if (result.length < count) addBalanced(incorrect);
     if (result.length < count) addBalanced(pool);

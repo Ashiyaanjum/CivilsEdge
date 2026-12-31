@@ -23,8 +23,9 @@ class PrelimsExamPolicy {
   final double negativeMarksPerWrong;
   final double? qualifyingPercentage;
 
-  double get qualifyingMarks =>
-      qualifyingPercentage == null ? 0 : maximumMarks * qualifyingPercentage! / 100;
+  double get qualifyingMarks => qualifyingPercentage == null
+      ? 0
+      : maximumMarks * qualifyingPercentage! / 100;
 
   static const generalStudiesI = PrelimsExamPolicy(
     paper: PrelimsPaper.generalStudiesI,
@@ -54,7 +55,8 @@ class PrelimsExamPolicy {
       throw ArgumentError('Question counts cannot be negative.');
     }
     if (correct + wrong + unanswered != questionCount) {
-      throw ArgumentError('Answered and unanswered counts must total $questionCount.');
+      throw ArgumentError(
+          'Answered and unanswered counts must total $questionCount.');
     }
 
     final raw = correct * marksPerCorrect - wrong * negativeMarksPerWrong;

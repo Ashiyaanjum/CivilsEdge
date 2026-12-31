@@ -4,7 +4,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:upsc_quiz_master/main.dart';
 
 void main() {
-  testWidgets('shows UPSC Quiz Master dashboard and navigation', (tester) async {
+  testWidgets('shows UPSC Quiz Master dashboard and navigation',
+      (tester) async {
     SharedPreferences.setMockInitialValues({});
     await tester.pumpWidget(const UpscQuizMasterApp());
     expect(find.text('UPSC Quiz Master'), findsOneWidget);
@@ -13,7 +14,8 @@ void main() {
     expect(find.text('My notes'), findsOneWidget);
   });
 
-  testWidgets('news section is reachable from the main navigation', (tester) async {
+  testWidgets('news section is reachable from the main navigation',
+      (tester) async {
     SharedPreferences.setMockInitialValues({});
     await tester.pumpWidget(const UpscQuizMasterApp());
     await tester.tap(find.text('News').last);
@@ -22,14 +24,16 @@ void main() {
     expect(find.text('Required publishers'), findsOneWidget);
   });
 
-  testWidgets('practice screen displays a question and answer choices', (tester) async {
+  testWidgets('practice screen displays a question and answer choices',
+      (tester) async {
     SharedPreferences.setMockInitialValues({});
     await tester.pumpWidget(const UpscQuizMasterApp());
     await tester.tap(find.text('Practice').last);
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 350));
     expect(find.text('STARTER PRACTICE'), findsOneWidget);
-    expect(find.textContaining('Which Part of the Constitution'), findsOneWidget);
+    expect(
+        find.textContaining('Which Part of the Constitution'), findsOneWidget);
     expect(find.text('Part III'), findsOneWidget);
     expect(find.text('Part IV'), findsOneWidget);
   });

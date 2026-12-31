@@ -2,16 +2,24 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:upsc_quiz_master/data/models/question_record.dart';
 
 void main() {
-  test('question record preserves provenance and options through database mapping', () {
+  test(
+      'question record preserves provenance and options through database mapping',
+      () {
     const original = QuestionRecord(
       id: 'pyq-2024-001',
       subject: 'Polity',
       topic: 'Parliament',
       subtopic: 'Legislative procedure',
       prompt: 'Which statement about the legislative process is correct?',
-      options: ['Option A', 'Option B with a comma, and detail', 'Option C', 'Option D'],
+      options: [
+        'Option A',
+        'Option B with a comma, and detail',
+        'Option C',
+        'Option D'
+      ],
       correctOption: 1,
-      explanation: 'The cited official answer key identifies option B as correct.',
+      explanation:
+          'The cited official answer key identifies option B as correct.',
       sourceType: QuestionSourceType.authenticPyq,
       difficulty: QuestionDifficulty.difficult,
       format: QuestionFormat.statementBased,

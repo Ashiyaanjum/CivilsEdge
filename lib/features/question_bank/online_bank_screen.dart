@@ -78,32 +78,54 @@ class _OnlineBankScreenState extends State<OnlineBankScreen> {
 
     try {
       final responses = await Future.wait([
-        http.get(Uri.parse('$apiRoot/api/open/papers')).timeout(const Duration(seconds: 25)),
-        http.get(Uri.parse('$apiRoot/api/open/questions?limit=100')).timeout(const Duration(seconds: 25)),
+        http
+            .get(Uri.parse('$apiRoot/api/open/papers'))
+            .timeout(const Duration(seconds: 25)),
+        http
+            .get(Uri.parse('$apiRoot/api/open/questions?limit=100'))
+            .timeout(const Duration(seconds: 25)),
       ]);
 
       if (responses[0].statusCode != 200 || responses[1].statusCode != 200) {
-        throw Exception('HTTP ${responses[0].statusCode}/${responses[1].statusCode}');
+        throw Exception(
+            'HTTP ${responses[0].statusCode}/${responses[1].statusCode}');
       }
 
       final paperJson = jsonDecode(responses[0].body);
       final questionJson = jsonDecode(responses[1].body);
-      final paperRows = paperJson is Map ? (paperJson['papers'] ?? paperJson['items'] ?? []) : paperJson;
+      final paperRows = paperJson is Map
+          ? (paperJson['papers'] ?? paperJson['items'] ?? [])
+          : paperJson;
       final questionRows = questionJson is Map
-          ? (questionJson['questions'] ?? questionJson['items'] ?? questionJson['data'] ?? [])
+          ? (questionJson['questions'] ??
+              questionJson['items'] ??
+              questionJson['data'] ??
+              [])
           : questionJson;
 
       final parsedPapers = paperRows is List
-          ? paperRows.whereType<Map>().map((row) => Map<String, dynamic>.from(row)).where((row) =>
-              row['bank'] == 'pyq' || (row['exam']?.toString().contains('cse_prelims') ?? false)).toList()
+          ? paperRows
+              .whereType<Map>()
+              .map((row) => Map<String, dynamic>.from(row))
+              .where((row) =>
+                  row['bank'] == 'pyq' ||
+                  (row['exam']?.toString().contains('cse_prelims') ?? false))
+              .toList()
           : <Map<String, dynamic>>[];
       final parsedQuestions = questionRows is List
-          ? questionRows.whereType<Map>().map((row) => Map<String, dynamic>.from(row)).toList()
+          ? questionRows
+              .whereType<Map>()
+              .map((row) => Map<String, dynamic>.from(row))
+              .toList()
           : <Map<String, dynamic>>[];
-      final cursor = questionJson is Map ? (questionJson['nextCursor'] ?? questionJson['next_cursor'])?.toString() : null;
+      final cursor = questionJson is Map
+          ? (questionJson['nextCursor'] ?? questionJson['next_cursor'])
+              ?.toString()
+          : null;
 
       const mapper = PublicQuestionMapper();
-      final drafts = parsedQuestions.map(mapper.map).whereType<QuestionRecord>().toList();
+      final drafts =
+          parsedQuestions.map(mapper.map).whereType<QuestionRecord>().toList();
       if (drafts.isNotEmpty) await localRepository.insertBatch(drafts);
       await _loadLocalQuestionBank();
       await _saveCache(parsedPapers, parsedQuestions, cursor);
@@ -128,7 +150,6 @@ class _OnlineBankScreenState extends State<OnlineBankScreen> {
     }
   }
 
-
   /// Saves the most recently loaded bank so it remains readable offline.
   Future<void> _saveCache(
     List<Map<String, dynamic>> savedPapers,
@@ -137,12 +158,14 @@ class _OnlineBankScreenState extends State<OnlineBankScreen> {
   ) async {
     try {
       final preferences = await SharedPreferences.getInstance();
-      await preferences.setString(cacheKey, jsonEncode({
-        'papers': savedPapers,
-        'questions': savedQuestions,
-        'nextCursor': cursor,
-        'updatedAt': DateTime.now().millisecondsSinceEpoch,
-      }));
+      await preferences.setString(
+          cacheKey,
+          jsonEncode({
+            'papers': savedPapers,
+            'questions': savedQuestions,
+            'nextCursor': cursor,
+            'updatedAt': DateTime.now().millisecondsSinceEpoch,
+          }));
     } catch (_) {
       // Network results remain usable even if local caching is unavailable.
     }
@@ -163,11 +186,19 @@ class _OnlineBankScreenState extends State<OnlineBankScreen> {
 
       if (!mounted) return false;
       setState(() {
-        papers = cachedPapers.whereType<Map>().map((row) => Map<String, dynamic>.from(row)).toList();
-        questions = cachedQuestions.whereType<Map>().map((row) => Map<String, dynamic>.from(row)).toList();
+        papers = cachedPapers
+            .whereType<Map>()
+            .map((row) => Map<String, dynamic>.from(row))
+            .toList();
+        questions = cachedQuestions
+            .whereType<Map>()
+            .map((row) => Map<String, dynamic>.from(row))
+            .toList();
         nextCursor = decoded['nextCursor']?.toString();
         final timestamp = decoded['updatedAt'];
-        lastUpdatedAt = timestamp is int ? DateTime.fromMillisecondsSinceEpoch(timestamp) : null;
+        lastUpdatedAt = timestamp is int
+            ? DateTime.fromMillisecondsSinceEpoch(timestamp)
+            : null;
         showingCachedData = true;
       });
       return true;
@@ -182,52 +213,74 @@ class _OnlineBankScreenState extends State<OnlineBankScreen> {
     setState(() => loadingMore = true);
 
     try {
-      final uri = Uri.https('cortexdesk.in', '/api/open/questions', {'limit': '100', 'cursor': nextCursor!});
+      final uri = Uri.https('cortexdesk.in', '/api/open/questions',
+          {'limit': '100', 'cursor': nextCursor!});
       final response = await http.get(uri).timeout(const Duration(seconds: 25));
-      if (response.statusCode != 200) throw Exception('HTTP ${response.statusCode}');
+      if (response.statusCode != 200)
+        throw Exception('HTTP ${response.statusCode}');
 
       final body = jsonDecode(response.body);
-      final rows = body is Map ? (body['questions'] ?? body['items'] ?? body['data'] ?? []) : body;
+      final rows = body is Map
+          ? (body['questions'] ?? body['items'] ?? body['data'] ?? [])
+          : body;
       final parsedRows = rows is List
-        ? rows.whereType<Map>().map((row) => Map<String, dynamic>.from(row)).toList()
-        : <Map<String, dynamic>>[];
+          ? rows
+              .whereType<Map>()
+              .map((row) => Map<String, dynamic>.from(row))
+              .toList()
+          : <Map<String, dynamic>>[];
       const mapper = PublicQuestionMapper();
-      final drafts = parsedRows.map(mapper.map).whereType<QuestionRecord>().toList();
+      final drafts =
+          parsedRows.map(mapper.map).whereType<QuestionRecord>().toList();
       if (drafts.isNotEmpty) await localRepository.insertBatch(drafts);
       if (!mounted) return;
       setState(() {
         questions.addAll(parsedRows);
-        nextCursor = body is Map ? (body['nextCursor'] ?? body['next_cursor'])?.toString() : null;
+        nextCursor = body is Map
+            ? (body['nextCursor'] ?? body['next_cursor'])?.toString()
+            : null;
         loadingMore = false;
       });
       await _saveCache(papers, questions, nextCursor);
       await _loadLocalQuestionBank();
     } catch (exception) {
-      if (mounted) setState(() {
-        loadingMore = false;
-        error = 'Could not load the next question batch: $exception';
-      });
+      if (mounted)
+        setState(() {
+          loadingMore = false;
+          error = 'Could not load the next question batch: $exception';
+        });
     }
   }
 
-  String questionText(Map<String, dynamic> question) =>
-      (question['question'] ?? question['questionText'] ?? question['prompt'] ?? question['stem'] ?? question['text'] ?? '').toString();
+  String questionText(Map<String, dynamic> question) => (question['question'] ??
+          question['questionText'] ??
+          question['prompt'] ??
+          question['stem'] ??
+          question['text'] ??
+          '')
+      .toString();
 
   List<Map<String, dynamic>> get filteredQuestions => questions
-      .where((question) => questionText(question).toLowerCase().contains(search.toLowerCase()))
+      .where((question) =>
+          questionText(question).toLowerCase().contains(search.toLowerCase()))
       .toList();
 
   Widget _buildLocalQuestionSummary() {
-    if (localLoading) return const Card(
-      child: ListTile(leading: CircularProgressIndicator(), title: Text('Preparing local question bank...')));
+    if (localLoading)
+      return const Card(
+          child: ListTile(
+              leading: CircularProgressIndicator(),
+              title: Text('Preparing local question bank...')));
     final validated = localCounts['validated'] ?? 0;
     final pending = localCounts['pending'] ?? 0;
     final recent = localCounts['newlyAdded'] ?? 0;
     final total = localCounts['total'] ?? 0;
-    return Card(child: Padding(
+    return Card(
+        child: Padding(
       padding: const EdgeInsets.all(14),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        const Text('Your dynamic question bank', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 17)),
+        const Text('Your dynamic question bank',
+            style: TextStyle(fontWeight: FontWeight.bold, fontSize: 17)),
         const SizedBox(height: 8),
         Wrap(spacing: 8, runSpacing: 6, children: [
           Chip(label: Text('$total total')),
@@ -235,15 +288,21 @@ class _OnlineBankScreenState extends State<OnlineBankScreen> {
           Chip(label: Text('$pending awaiting review')),
           Chip(label: Text('$recent added in 7 days')),
         ]),
-        const Text('Question sources', style: TextStyle(fontWeight: FontWeight.w600)),
-        Text('Uploaded notes: ${localCounts['uploadedNotes'] ?? 0} · AI drafts: ${localCounts['aiGenerated'] ?? 0}'),
-        Text('Internet research: ${localCounts['internetResearch'] ?? 0} · Authentic PYQs: ${localCounts['authenticPyq'] ?? 0}'),
-        Text('Attempted: ${localCounts['attempted'] ?? 0} · Correct: ${localCounts['correct'] ?? 0} · Incorrect: ${localCounts['incorrect'] ?? 0}'),
+        const Text('Question sources',
+            style: TextStyle(fontWeight: FontWeight.w600)),
+        Text(
+            'Uploaded notes: ${localCounts['uploadedNotes'] ?? 0} · AI drafts: ${localCounts['aiGenerated'] ?? 0}'),
+        Text(
+            'Internet research: ${localCounts['internetResearch'] ?? 0} · Authentic PYQs: ${localCounts['authenticPyq'] ?? 0}'),
+        Text(
+            'Attempted: ${localCounts['attempted'] ?? 0} · Correct: ${localCounts['correct'] ?? 0} · Incorrect: ${localCounts['incorrect'] ?? 0}'),
         Text('Unattempted: ${localCounts['unattempted'] ?? 0}'),
         const SizedBox(height: 8),
-        const Text('Validated questions by topic (target: 50)', style: TextStyle(fontWeight: FontWeight.w600)),
+        const Text('Validated questions by topic (target: 50)',
+            style: TextStyle(fontWeight: FontWeight.w600)),
         if (topicCounts.isEmpty)
-          const Text('No topic has enough reviewed content yet.', style: TextStyle(color: Colors.grey, fontSize: 12)),
+          const Text('No topic has enough reviewed content yet.',
+              style: TextStyle(color: Colors.grey, fontSize: 12)),
         ...topicCounts.entries.map((entry) {
           final parts = entry.key.split('::');
           final count = entry.value;
@@ -251,13 +310,18 @@ class _OnlineBankScreenState extends State<OnlineBankScreen> {
           return ListTile(
             dense: true,
             contentPadding: EdgeInsets.zero,
-            title: Text(parts.length > 1 ? '${parts[0]} · ${parts[1]}' : entry.key),
-            subtitle: Text(remaining == 0 ? '50+ validated questions' : '$count available · $remaining more needed'),
-            trailing: Text('$count / 50', style: const TextStyle(fontWeight: FontWeight.bold)),
+            title: Text(
+                parts.length > 1 ? '${parts[0]} · ${parts[1]}' : entry.key),
+            subtitle: Text(remaining == 0
+                ? '50+ validated questions'
+                : '$count available · $remaining more needed'),
+            trailing: Text('$count / 50',
+                style: const TextStyle(fontWeight: FontWeight.bold)),
           );
         }),
-        const Text('Counts show validated questions only. Pending drafts and unverified public records are excluded.',
-          style: TextStyle(color: Colors.grey, fontSize: 11)),
+        const Text(
+            'Counts show validated questions only. Pending drafts and unverified public records are excluded.',
+            style: TextStyle(color: Colors.grey, fontSize: 11)),
       ]),
     ));
   }
@@ -267,7 +331,8 @@ class _OnlineBankScreenState extends State<OnlineBankScreen> {
     final uri = Uri.parse(value.startsWith('http') ? value : '$apiRoot$value');
     final opened = await launchUrl(uri, mode: LaunchMode.externalApplication);
     if (!opened && mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Could not open link.')));
+      ScaffoldMessenger.of(context)
+          .showSnackBar(const SnackBar(content: Text('Could not open link.')));
     }
   }
 
@@ -278,39 +343,63 @@ class _OnlineBankScreenState extends State<OnlineBankScreen> {
           padding: const EdgeInsets.all(16),
           children: [
             Row(children: [
-              Expanded(child: FilledButton.icon(
-                onPressed: () => Navigator.push(context, MaterialPageRoute(
-                  builder: (_) => const DynamicQuizScreen())),
-                icon: const Icon(Icons.shuffle), label: const Text('Start random quiz'))),
+              Expanded(
+                  child: FilledButton.icon(
+                      onPressed: () => Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                              builder: (_) => const DynamicQuizScreen())),
+                      icon: const Icon(Icons.shuffle),
+                      label: const Text('Start random quiz'))),
               const SizedBox(width: 8),
-              IconButton(tooltip: 'Research a public source',
-                onPressed: () => Navigator.push(context, MaterialPageRoute(
-                  builder: (_) => const InternetResearchScreen())),
-                icon: const Icon(Icons.travel_explore)),
-              IconButton(tooltip: 'Review new questions',
-                onPressed: () => Navigator.push(context, MaterialPageRoute(
-                  builder: (_) => const QuestionReviewScreen())),
-                icon: const Icon(Icons.fact_check_outlined)),
+              IconButton(
+                  tooltip: 'Research a public source',
+                  onPressed: () => Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                          builder: (_) => const InternetResearchScreen())),
+                  icon: const Icon(Icons.travel_explore)),
+              IconButton(
+                  tooltip: 'Review new questions',
+                  onPressed: () => Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                          builder: (_) => const QuestionReviewScreen())),
+                  icon: const Icon(Icons.fact_check_outlined)),
             ]),
             const SizedBox(height: 10),
             _buildLocalQuestionSummary(),
             Row(children: [
-              const Expanded(child: Text('Online question bank', style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold))),
-              IconButton(onPressed: loading ? null : refresh, icon: const Icon(Icons.refresh)),
+              const Expanded(
+                  child: Text('Online question bank',
+                      style: TextStyle(
+                          fontSize: 22, fontWeight: FontWeight.bold))),
+              IconButton(
+                  onPressed: loading ? null : refresh,
+                  icon: const Icon(Icons.refresh)),
             ]),
-            const Text('Public UPSC paper catalogue and question records. Internet is required to refresh.', style: TextStyle(color: Colors.grey)),
+            const Text(
+                'Public UPSC paper catalogue and question records. Internet is required to refresh.',
+                style: TextStyle(color: Colors.grey)),
             const SizedBox(height: 12),
             if (loading) const LinearProgressIndicator(),
             if (error != null)
-              Card(child: Padding(
+              Card(
+                  child: Padding(
                 padding: const EdgeInsets.all(14),
-                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text(error!),
-                  OutlinedButton.icon(onPressed: refresh, icon: const Icon(Icons.refresh), label: const Text('Try again')),
-                ]),
+                child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(error!),
+                      OutlinedButton.icon(
+                          onPressed: refresh,
+                          icon: const Icon(Icons.refresh),
+                          label: const Text('Try again')),
+                    ]),
               )),
             if (!loading && (error == null || showingCachedData))
-              Card(child: ListTile(
+              Card(
+                  child: ListTile(
                 leading: const Icon(Icons.cloud_done, color: Colors.green),
                 title: Text('${papers.length} papers found'),
                 subtitle: Text(showingCachedData
@@ -318,49 +407,89 @@ class _OnlineBankScreenState extends State<OnlineBankScreen> {
                     : '${questions.length} question records loaded from public API'),
               )),
             const SizedBox(height: 12),
-            const Text('Previous-year papers', style: TextStyle(fontSize: 17, fontWeight: FontWeight.bold)),
+            const Text('Previous-year papers',
+                style: TextStyle(fontSize: 17, fontWeight: FontWeight.bold)),
             if (papers.isEmpty && !loading)
-              const Text('No paper records returned. Open the official UPSC archive below.', style: TextStyle(color: Colors.grey)),
-            ...papers.map((paper) => Card(child: ListTile(
-                  leading: const CircleAvatar(child: Icon(Icons.picture_as_pdf)),
+              const Text(
+                  'No paper records returned. Open the official UPSC archive below.',
+                  style: TextStyle(color: Colors.grey)),
+            ...papers.map((paper) => Card(
+                    child: ListTile(
+                  leading:
+                      const CircleAvatar(child: Icon(Icons.picture_as_pdf)),
                   title: Text((paper['title'] ?? 'UPSC paper').toString()),
-                  subtitle: Text('${paper['year'] ?? 'Year n/a'} · ${paper['questionCount'] ?? '—'} questions'),
+                  subtitle: Text(
+                      '${paper['year'] ?? 'Year n/a'} · ${paper['questionCount'] ?? '—'} questions'),
                   trailing: const Icon(Icons.open_in_new, size: 18),
                   onTap: () => openLink((paper['pdfUrl'] ?? '').toString()),
                 ))),
             const SizedBox(height: 12),
-            const Text('Search loaded question records', style: TextStyle(fontSize: 17, fontWeight: FontWeight.bold)),
+            const Text('Search loaded question records',
+                style: TextStyle(fontSize: 17, fontWeight: FontWeight.bold)),
             const SizedBox(height: 8),
             TextField(
               controller: controller,
-              decoration: InputDecoration(prefixIcon: const Icon(Icons.search), hintText: 'Search question text', border: OutlineInputBorder(borderRadius: BorderRadius.circular(14))),
+              decoration: InputDecoration(
+                  prefixIcon: const Icon(Icons.search),
+                  hintText: 'Search question text',
+                  border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(14))),
               onChanged: (value) => setState(() => search = value),
             ),
             const SizedBox(height: 8),
-            ...filteredQuestions.take(60).map((question) => Card(child: Padding(
+            ...filteredQuestions.take(60).map((question) => Card(
+                    child: Padding(
                   padding: const EdgeInsets.all(12),
-                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    Text(questionText(question).isEmpty ? 'Question record without a recognised text field' : questionText(question), style: const TextStyle(fontWeight: FontWeight.w600)),
-                    const SizedBox(height: 5),
-                    Text('Year: ${question['year'] ?? 'Not supplied'} · Subject: ${question['subject'] ?? 'Not classified'}', style: const TextStyle(color: Colors.grey, fontSize: 12)),
-                  ]),
+                  child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                            questionText(question).isEmpty
+                                ? 'Question record without a recognised text field'
+                                : questionText(question),
+                            style:
+                                const TextStyle(fontWeight: FontWeight.w600)),
+                        const SizedBox(height: 5),
+                        Text(
+                            'Year: ${question['year'] ?? 'Not supplied'} · Subject: ${question['subject'] ?? 'Not classified'}',
+                            style: const TextStyle(
+                                color: Colors.grey, fontSize: 12)),
+                      ]),
                 ))),
             if (nextCursor != null && nextCursor!.isNotEmpty)
               Padding(
                 padding: const EdgeInsets.symmetric(vertical: 8),
                 child: OutlinedButton.icon(
                   onPressed: loadingMore ? null : loadMore,
-                  icon: loadingMore ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2)) : const Icon(Icons.expand_more),
+                  icon: loadingMore
+                      ? const SizedBox(
+                          width: 16,
+                          height: 16,
+                          child: CircularProgressIndicator(strokeWidth: 2))
+                      : const Icon(Icons.expand_more),
                   label: const Text('Load next 100 questions'),
                 ),
               ),
             const SizedBox(height: 12),
-            const Text('Official and archival sources', style: TextStyle(fontSize: 17, fontWeight: FontWeight.bold)),
-            ListTile(leading: const Icon(Icons.account_balance), title: const Text('UPSC official previous exam details'), subtitle: const Text('Official question papers and notices'), trailing: const Icon(Icons.open_in_new), onTap: () => openLink(officialPapersUrl)),
-            ListTile(leading: const Icon(Icons.library_books), title: const Text('National Digital Library of India'), subtitle: const Text('Prelims archive from 2009 onward'), trailing: const Icon(Icons.open_in_new), onTap: () => openLink(ndliUrl)),
+            const Text('Official and archival sources',
+                style: TextStyle(fontSize: 17, fontWeight: FontWeight.bold)),
+            ListTile(
+                leading: const Icon(Icons.account_balance),
+                title: const Text('UPSC official previous exam details'),
+                subtitle: const Text('Official question papers and notices'),
+                trailing: const Icon(Icons.open_in_new),
+                onTap: () => openLink(officialPapersUrl)),
+            ListTile(
+                leading: const Icon(Icons.library_books),
+                title: const Text('National Digital Library of India'),
+                subtitle: const Text('Prelims archive from 2009 onward'),
+                trailing: const Icon(Icons.open_in_new),
+                onTap: () => openLink(ndliUrl)),
             const Padding(
               padding: EdgeInsets.all(8),
-              child: Text('The online bank depends on the public API and is not guaranteed to contain every historical question. Verify questions and answer keys against official papers and keys.', style: TextStyle(color: Colors.grey, fontSize: 12)),
+              child: Text(
+                  'The online bank depends on the public API and is not guaranteed to contain every historical question. Verify questions and answer keys against official papers and keys.',
+                  style: TextStyle(color: Colors.grey, fontSize: 12)),
             ),
           ],
         ),
