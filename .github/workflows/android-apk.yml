@@ -22,21 +22,15 @@ jobs:
         with:
           channel: stable
           cache: true
-      - name: Locate or extract Flutter source
+      - name: Locate Flutter source
         run: |
           if [ -f pubspec.yaml ]; then
             APP_DIR=.
           elif [ -f upsc_quiz_master/pubspec.yaml ]; then
             APP_DIR=upsc_quiz_master
           else
-            ARCHIVE=$(find . -maxdepth 2 -type f -iname '*milestone9*.zip' -print -quit)
-            if [ -z "$ARCHIVE" ]; then
-              echo "::error::Flutter source is missing. Upload the Milestone 9 ZIP to the repository root."
-              exit 1
-            fi
-            unzip -q "$ARCHIVE" -d .
-            test -f upsc_quiz_master/pubspec.yaml || { echo "::error::ZIP does not contain upsc_quiz_master/pubspec.yaml."; exit 1; }
-            APP_DIR=upsc_quiz_master
+            echo "::error::Flutter source is missing."
+            exit 1
           fi
           echo "APP_DIR=$APP_DIR" >> "$GITHUB_ENV"
       - name: Generate Android host if needed
@@ -48,13 +42,10 @@ jobs:
       - name: Resolve dependencies
         working-directory: ${{ env.APP_DIR }}
         run: flutter pub get
-      - name: Generate Drift code
-        working-directory: ${{ env.APP_DIR }}
-        run: dart run build_runner build --delete-conflicting-outputs
       - name: Static analysis
         working-directory: ${{ env.APP_DIR }}
         run: flutter analyze
-      - name: Unit tests
+      - name: Unit and widget tests
         working-directory: ${{ env.APP_DIR }}
         run: flutter test --reporter expanded
       - name: Build release APK
