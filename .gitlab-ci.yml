@@ -24,6 +24,8 @@ workflow:
 format:
   stage: validate
   script:
+    - flutter --version
+    - flutter pub get
     - dart format --output=none --set-exit-if-changed lib test
 
 analyze:
