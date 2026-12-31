@@ -23,4 +23,18 @@ void main() {
     expect(find.text('Part III'), findsOneWidget);
     expect(find.text('Part IV'), findsOneWidget);
   });
+
+  testWidgets('practice questions can be filtered by subject', (tester) async {
+    SharedPreferences.setMockInitialValues({});
+    await tester.pumpWidget(const UpscQuizMasterApp());
+    await tester.tap(find.text('Practice').last);
+    await tester.pump();
+
+    await tester.tap(find.byType(DropdownButtonFormField<String>));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Geography').last);
+    await tester.pumpAndSettle();
+
+    expect(find.textContaining('Which is the longest river'), findsOneWidget);
+  });
 }
