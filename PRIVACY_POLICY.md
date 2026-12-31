@@ -8,7 +8,7 @@ UPSC Quiz Master is an educational practice application. This policy describes t
 
 - Notes that you choose to import are copied into the app's private storage on your device.
 - The app stores a small local index containing each imported file's name, local path, size and import time so the notes list can be displayed.
-- Practice progress in the current version is held in memory for the active app session and is not uploaded to an account.
+- A small practice summary (attempted and correct totals) is stored locally using Android application preferences. It is not uploaded to an account.
 
 Your uploaded notes are not intentionally transmitted to the app developer by the current app functionality. Uninstalling the app or clearing its data may remove locally stored notes.
 
