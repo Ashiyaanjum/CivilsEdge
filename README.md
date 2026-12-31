@@ -8,6 +8,7 @@ The existing APK is an early foundation, not the completed 2.0 product. It still
 
 ## Included in this build
 - Material 3 navy/white interface with system light/dark theme.
+- Dedicated Current Affairs & News tab with The Hindu RSS headlines, UPSC syllabus-topic filters, source attribution and original-article links. Times of India is linked directly pending permission for third-party RSS display.
 - 20 built-in curated practice questions with explanations and subject filters; curated items are not labelled as UPSC PYQs.
 - Dynamic question-bank engine with randomised question and option order, persistent attempts, bookmarks, and revision selection.
 - Quiz completion summary now reports correct, incorrect, unanswered, estimated negative marks/net score, and topic-level weak-area signals.
@@ -20,6 +21,7 @@ The existing APK is an early foundation, not the completed 2.0 product. It still
 - Online question records are kept separate from the built-in starter practice set.
 
 ## Important limitations
+- The news feed depends on publisher RSS availability and network access. The Times of India RSS terms restrict third-party aggregation/display, so TOI is opened as a direct source link until written permission is obtained. The Hindu headlines/excerpts are attributed and linked to the original articles.
 - The online bank depends on the third-party public API and currently loads a bounded first batch; it does not guarantee every historical question is indexed.
 - Verify all questions and answer keys against official UPSC papers and keys.
 - Notes upload and local storage support PDF, DOCX, PPTX, TXT and images. Evidence extraction and AI draft generation currently support TXT, MD and CSV only; PDF/Office extraction and image OCR remain future work. AI generation requires a reachable OpenAI-compatible endpoint (Ollama is supported). Drafts and public records require manual review before activation. Automatic current-affairs discovery, background generation and semantic duplicate checks are not yet implemented. The initial curated pool is 20 questions, so topics do not yet meet the 50-question target. The all-exam 2.0 architecture is a staged implementation plan; Mains, Essay, Optional and Interview workflows are not yet shipped. The app shows actual validated counts.
