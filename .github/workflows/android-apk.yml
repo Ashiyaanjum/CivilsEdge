@@ -86,7 +86,7 @@ jobs:
               raise SystemExit("Android root Gradle build file not found")
           current = p.read_text()
           if "Ensure Android library plugins use API 36" not in current:
-              p.write_text(current.rstrip() + "\\n\\n" + addition.lstrip())
+              p.write_text(current.rstrip() + chr(10) * 2 + addition.lstrip())
           print(f"Applied compileSdk 36 override in {p}")
           PY
       - name: Resolve dependencies
