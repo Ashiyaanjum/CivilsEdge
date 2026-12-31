@@ -38,7 +38,7 @@ class NoteQuestionPipeline {
         text = await document.text;
         break;
       case 'docx':
-        text = await _extractOfficeXml(file, 'word/document.xml', 'w:t');
+        text = await _extractOfficeXml(file, 'word/document.xml', 't');
         break;
       case 'pptx':
         text = await _extractPresentation(file);
@@ -76,7 +76,7 @@ class NoteQuestionPipeline {
     final text = <String>[];
     for (final entry in slideEntries) {
       final xml = XmlDocument.parse(utf8.decode(entry.content as List<int>));
-      text.addAll(xml.findAllElements('a:t').map((node) => node.innerText));
+      text.addAll(xml.findAllElements('t').map((node) => node.innerText));
     }
     return text.join(' ');
   }
