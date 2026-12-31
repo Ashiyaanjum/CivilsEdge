@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../features/news/news_screen.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import 'app_theme.dart';
@@ -38,7 +39,7 @@ class _HomeScreenState extends State<HomeScreen> {
   int answered = 0;
   int correct = 0;
   final ProgressRepository progressRepository = ProgressRepository();
-  final List<Widget?> cachedFeaturePages = List<Widget?>.filled(5, null);
+  final List<Widget?> cachedFeaturePages = List<Widget?>.filled(6, null);
 
   @override
   void initState() {
@@ -89,12 +90,13 @@ class _HomeScreenState extends State<HomeScreen> {
         1 => PracticeScreen(onResult: recordAnswer),
         2 => const OnlineBankScreen(),
         3 => const NotesScreen(),
+        5 => const NewsScreen(),
         _ => const SizedBox.shrink(),
       };
 
   @override
   Widget build(BuildContext context) {
-    final pages = List<Widget>.generate(5, (index) {
+    final pages = List<Widget>.generate(6, (index) {
       if (index == 0) {
         return DashboardScreen(
           answered: answered,
@@ -127,7 +129,7 @@ class _HomeScreenState extends State<HomeScreen> {
             onPressed: () => showAboutDialog(
               context: context,
               applicationName: 'UPSC Quiz Master',
-              applicationVersion: '1.3.0',
+              applicationVersion: '2.0.0',
               children: [
                 const Text('Online question catalogue and a private, on-device notes library. Internet is required to refresh online data.'),
                 TextButton(
@@ -152,6 +154,7 @@ class _HomeScreenState extends State<HomeScreen> {
           NavigationDestination(icon: Icon(Icons.cloud_download_outlined), selectedIcon: Icon(Icons.cloud_download), label: 'Question bank'),
           NavigationDestination(icon: Icon(Icons.note_add_outlined), selectedIcon: Icon(Icons.note_add), label: 'My notes'),
           NavigationDestination(icon: Icon(Icons.insights_outlined), selectedIcon: Icon(Icons.insights), label: 'Progress'),
+          NavigationDestination(icon: Icon(Icons.newspaper_outlined), selectedIcon: Icon(Icons.newspaper), label: 'News'),
         ],
       ),
     );
