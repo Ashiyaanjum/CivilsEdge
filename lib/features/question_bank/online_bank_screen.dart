@@ -2,8 +2,8 @@ import 'dart:convert';
 
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
-import 'package:url_launcher/url_launcher.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../../core/constants/app_constants.dart';
 
@@ -209,7 +209,7 @@ class _OnlineBankScreenState extends State<OnlineBankScreen> {
                   OutlinedButton.icon(onPressed: refresh, icon: const Icon(Icons.refresh), label: const Text('Try again')),
                 ]),
               )),
-            if (!loading && error == null)
+            if (!loading && (error == null || showingCachedData))
               Card(child: ListTile(
                 leading: const Icon(Icons.cloud_done, color: Colors.green),
                 title: Text('${papers.length} papers found'),
