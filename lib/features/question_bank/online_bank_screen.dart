@@ -188,15 +188,20 @@ class _OnlineBankScreenState extends State<OnlineBankScreen> {
 
       final body = jsonDecode(response.body);
       final rows = body is Map ? (body['questions'] ?? body['items'] ?? body['data'] ?? []) : body;
+      final parsedRows = rows is List
+        ? rows.whereType<Map>().map((row) => Map<String, dynamic>.from(row)).toList()
+        : <Map<String, dynamic>>[];
+      const mapper = PublicQuestionMapper();
+      final drafts = parsedRows.map(mapper.map).whereType<QuestionRecord>().toList();
+      if (drafts.isNotEmpty) await localRepository.insertBatch(drafts);
       if (!mounted) return;
       setState(() {
-        if (rows is List) {
-          questions.addAll(rows.whereType<Map>().map((row) => Map<String, dynamic>.from(row)));
-        }
+        questions.addAll(parsedRows);
         nextCursor = body is Map ? (body['nextCursor'] ?? body['next_cursor'])?.toString() : null;
         loadingMore = false;
       });
       await _saveCache(papers, questions, nextCursor);
+      await _loadLocalQuestionBank();
     } catch (exception) {
       if (mounted) setState(() {
         loadingMore = false;
@@ -218,12 +223,14 @@ class _OnlineBankScreenState extends State<OnlineBankScreen> {
     final validated = localCounts['validated'] ?? 0;
     final pending = localCounts['pending'] ?? 0;
     final recent = localCounts['newlyAdded'] ?? 0;
+    final total = localCounts['total'] ?? 0;
     return Card(child: Padding(
       padding: const EdgeInsets.all(14),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         const Text('Your dynamic question bank', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 17)),
         const SizedBox(height: 8),
         Wrap(spacing: 8, runSpacing: 6, children: [
+          Chip(label: Text('$total total')),
           Chip(label: Text('$validated validated')),
           Chip(label: Text('$pending awaiting review')),
           Chip(label: Text('$recent added in 7 days')),
@@ -231,6 +238,8 @@ class _OnlineBankScreenState extends State<OnlineBankScreen> {
         const Text('Question sources', style: TextStyle(fontWeight: FontWeight.w600)),
         Text('Uploaded notes: ${localCounts['uploadedNotes'] ?? 0} · AI drafts: ${localCounts['aiGenerated'] ?? 0}'),
         Text('Internet research: ${localCounts['internetResearch'] ?? 0} · Authentic PYQs: ${localCounts['authenticPyq'] ?? 0}'),
+        Text('Attempted: ${localCounts['attempted'] ?? 0} · Correct: ${localCounts['correct'] ?? 0} · Incorrect: ${localCounts['incorrect'] ?? 0}'),
+        Text('Unattempted: ${localCounts['unattempted'] ?? 0}'),
         const SizedBox(height: 8),
         const Text('Validated questions by topic (target: 50)', style: TextStyle(fontWeight: FontWeight.w600)),
         if (topicCounts.isEmpty)
