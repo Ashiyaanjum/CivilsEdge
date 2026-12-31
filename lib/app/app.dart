@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
-import '../features/news/news_screen.dart';
 import 'package:url_launcher/url_launcher.dart';
+
+import '../features/news/news_screen.dart';
 
 import 'app_theme.dart';
 import '../data/services/progress_repository.dart';
