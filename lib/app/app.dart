@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import 'app_theme.dart';
+import '../data/services/progress_repository.dart';
 import '../core/constants/app_constants.dart';
 import '../features/dashboard/dashboard_screen.dart';
 import '../features/notes/notes_screen.dart';
@@ -37,6 +38,26 @@ class _HomeScreenState extends State<HomeScreen> {
   int answered = 0;
   int correct = 0;
   final Set<int> completedQuestionIndexes = {};
+  final ProgressRepository progressRepository = ProgressRepository();
+
+  @override
+  void initState() {
+    super.initState();
+    _restoreProgress();
+  }
+
+  Future<void> _restoreProgress() async {
+    try {
+      final saved = await progressRepository.load();
+      if (!mounted) return;
+      setState(() {
+        answered = saved.answered;
+        correct = saved.correct;
+      });
+    } catch (_) {
+      // The app remains usable if local preferences are temporarily unavailable.
+    }
+  }
 
   void recordAnswer(int questionIndex, bool isCorrect) {
     if (completedQuestionIndexes.contains(questionIndex)) return;
@@ -45,6 +66,9 @@ class _HomeScreenState extends State<HomeScreen> {
       completedQuestionIndexes.add(questionIndex);
       answered++;
       if (isCorrect) correct++;
+    });
+    progressRepository.save(answered: answered, correct: correct).catchError((_) {
+      // Keep the current session usable if persistence fails.
     });
   }
 
