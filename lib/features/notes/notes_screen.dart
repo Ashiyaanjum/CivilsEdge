@@ -6,6 +6,9 @@ import 'package:flutter/material.dart';
 import 'package:open_filex/open_filex.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import '../../data/services/question_bank_repository.dart';
+import '../../data/services/question_generation_service.dart';
+import '../../data/services/note_question_pipeline.dart';
 
 /// Metadata for a study file copied into the application's private directory.
 class NoteFile {
@@ -38,7 +41,10 @@ class _NotesScreenState extends State<NotesScreen> {
   static const storageKey = 'upsc_notes_v1';
   final List<NoteFile> files = [];
   bool loading = true;
+  bool generating = false;
   String? message;
+  final questionRepository = QuestionBankRepository();
+  final questionGenerator = QuestionGenerationService();
 
   @override
   void initState() {
@@ -47,6 +53,60 @@ class _NotesScreenState extends State<NotesScreen> {
   }
 
   /// Restores the saved file index and ignores entries whose file was removed.
+  @override
+  void dispose() {
+    questionRepository.close();
+    questionGenerator.close();
+    super.dispose();
+  }
+
+  Future<void> _generateQuestions(NoteFile note) async {
+    final extension = note.name.split('.').last.toLowerCase();
+    if (!['txt', 'md', 'csv'].contains(extension)) {
+      setState(() => message = 'Question extraction is currently enabled for TXT, MD and CSV files. PDF/Office/OCR extraction is not active yet.');
+      return;
+    }
+    final subjectController = TextEditingController();
+    final topicController = TextEditingController();
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Generate questions from note'),
+        content: Column(mainAxisSize: MainAxisSize.min, children: [
+          Text('Source: ${note.name}', maxLines: 2, overflow: TextOverflow.ellipsis),
+          TextField(controller: subjectController, decoration: const InputDecoration(labelText: 'Subject')),
+          TextField(controller: topicController, decoration: const InputDecoration(labelText: 'Topic / chapter')),
+          const Padding(
+            padding: EdgeInsets.only(top: 8),
+            child: Text('Generated questions are saved as drafts for review, not published automatically.',
+              style: TextStyle(fontSize: 12, color: Colors.grey)),
+          ),
+        ]),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: const Text('Cancel')),
+          FilledButton(onPressed: () => Navigator.pop(dialogContext, true), child: const Text('Generate')),
+        ],
+      ),
+    );
+    final subject = subjectController.text.trim();
+    final topic = topicController.text.trim();
+    subjectController.dispose();
+    topicController.dispose();
+    if (confirmed != true || subject.isEmpty || topic.isEmpty) return;
+    setState(() { generating = true; message = 'Generating evidence-based question drafts...'; });
+    try {
+      final pipeline = NoteQuestionPipeline(repository: questionRepository, generator: questionGenerator);
+      final result = await pipeline.generateFromNote(
+        filePath: note.path, fileName: note.name, subject: subject, topic: topic, count: 10);
+      if (mounted) setState(() {
+        generating = false;
+        message = '${result.inserted} question draft(s) saved for editorial review; ${result.duplicates} duplicate(s) skipped.';
+      });
+    } catch (exception) {
+      if (mounted) setState(() { generating = false; message = 'Could not generate questions: $exception'; });
+    }
+  }
+
   Future<void> loadFiles() async {
     try {
       final preferences = await SharedPreferences.getInstance();
@@ -181,6 +241,7 @@ class _NotesScreenState extends State<NotesScreen> {
           ]),
         )),
         if (message != null) Padding(padding: const EdgeInsets.symmetric(vertical: 8), child: Text(message!, style: const TextStyle(color: Colors.green))),
+        if (generating) const LinearProgressIndicator(),
         const SizedBox(height: 8),
         Text('Saved files (${files.length})', style: const TextStyle(fontSize: 17, fontWeight: FontWeight.bold)),
         if (files.isEmpty)
@@ -198,7 +259,14 @@ class _NotesScreenState extends State<NotesScreen> {
               title: Text(note.name, maxLines: 2, overflow: TextOverflow.ellipsis),
               subtitle: Text('${sizeLabel(note.size)} · ${DateTime.fromMillisecondsSinceEpoch(note.addedAt).toLocal().toString().split('.').first}'),
               onTap: () => openFile(note),
-              trailing: IconButton(tooltip: 'Delete note', icon: const Icon(Icons.delete_outline), onPressed: () => deleteFile(note)),
+              trailing: Row(mainAxisSize: MainAxisSize.min, children: [
+                IconButton(
+                  tooltip: 'Generate questions from this note',
+                  icon: const Icon(Icons.auto_awesome_outlined),
+                  onPressed: generating ? null : () => _generateQuestions(note),
+                ),
+                IconButton(tooltip: 'Delete note', icon: const Icon(Icons.delete_outline), onPressed: () => deleteFile(note)),
+              ]),
             ))),
         const SizedBox(height: 10),
         OutlinedButton.icon(onPressed: pickFiles, icon: const Icon(Icons.add), label: const Text('Upload more notes')),
