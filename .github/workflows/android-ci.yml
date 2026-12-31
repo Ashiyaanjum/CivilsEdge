@@ -70,32 +70,13 @@ jobs:
           source = re.sub(r'targetSdk\s*=\s*flutter\.targetSdkVersion', 'targetSdk = 36', source)
           gradle.write_text(source)
 
-          root_candidates = [Path("android/build.gradle.kts"), Path("android/build.gradle")]
-          root = next((path for path in root_candidates if path.exists()), None)
-          if root is None:
-              raise SystemExit("Android root Gradle file is missing.")
-          text = root.read_text()
-          if "compileSdkVersion(36)" not in text:
-              text += """
-
-          // Apply the final SDK value after plugin build scripts have configured libraries.
-          gradle.projectsEvaluated {
-              rootProject.subprojects.forEach { subproject ->
-                  val androidExtension = subproject.extensions.findByName("android")
-                  if (androidExtension != null) {
-                      val setter = androidExtension.javaClass.methods.firstOrNull {
-                          it.name == "setCompileSdk" && it.parameterCount == 1
-                      }
-                      setter?.invoke(androidExtension, 36)
-                  }
-              }
-          }
-          """
-              root.write_text(text)
           PY
 
       - name: Resolve dependencies
         run: flutter pub get
+
+      - name: Align Flutter Android plugin compile SDKs
+        run: python3 tool/align_android_plugin_sdk.py
 
       - name: Generate Android launcher icons
         run: dart run flutter_launcher_icons
