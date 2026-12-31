@@ -61,6 +61,6 @@ Store the generated base64 string and passwords as GitHub Actions secrets. Keep 
 
 ## Current release limitations
 
-A passing CI pipeline is not by itself proof that an app is production-ready or approved by Google Play. The current app still has a limited starter question set, a third-party public question API whose completeness and licensing need validation, session-only progress, and a local notes feature without OCR or document extraction. These product gaps must be addressed and tested before representing the app as a complete UPSC preparation product.
+A passing CI pipeline is not by itself proof that an app is production-ready or approved by Google Play. The current app still has a limited 20-question starter set, a third-party public question API whose completeness and licensing need validation, local progress totals, and a local notes feature without OCR or document extraction. These product gaps must be addressed and tested before representing the app as a complete UPSC preparation product.
 
 The release workflow does not publish to production automatically. Play upload is opt-in and draft-only so a human can review each release.
