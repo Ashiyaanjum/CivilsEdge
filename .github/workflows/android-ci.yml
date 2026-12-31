@@ -41,6 +41,12 @@ jobs:
             flutter create --platforms=android --org com.upscquizmaster .
           fi
 
+      - name: Generate launcher artwork
+        run: |
+          python3 -m venv .icon-venv
+          .icon-venv/bin/pip install Pillow
+          .icon-venv/bin/python tool/generate_launcher_assets.py
+
       - name: Set app label and internet permission
         run: |
           MANIFEST=android/app/src/main/AndroidManifest.xml
@@ -89,6 +95,9 @@ jobs:
           PY
 
       - name: Resolve dependencies
+      - name: Generate Android launcher icons
+        run: dart run flutter_launcher_icons
+
         run: flutter pub get
 
       - name: Check formatting
