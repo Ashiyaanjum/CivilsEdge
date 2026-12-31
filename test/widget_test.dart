@@ -6,14 +6,15 @@ void main() {
     await tester.pumpWidget(const UpscQuizMasterApp());
     expect(find.text('UPSC Quiz Master'), findsOneWidget);
     expect(find.text('Build your UPSC edge.'), findsOneWidget);
-    expect(find.text('Practice'), findsOneWidget);
+    expect(find.text('Question bank'), findsOneWidget);
+    expect(find.text('My notes'), findsOneWidget);
   });
 
   testWidgets('practice screen displays a question and answer choices', (tester) async {
     await tester.pumpWidget(const UpscQuizMasterApp());
     await tester.tap(find.text('Practice').last);
     await tester.pumpAndSettle();
-    expect(find.text('PRACTICE MODE'), findsOneWidget);
+    expect(find.text('STARTER PRACTICE'), findsOneWidget);
     expect(find.textContaining('Which part of the Constitution'), findsOneWidget);
     expect(find.text('Part III'), findsOneWidget);
     expect(find.text('Part IV'), findsOneWidget);
