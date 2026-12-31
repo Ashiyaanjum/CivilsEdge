@@ -7,13 +7,20 @@ import '../features/practice/practice_screen.dart';
 import '../features/progress/progress_screen.dart';
 import '../features/question_bank/online_bank_screen.dart';
 
-import 'package:flutter/material.dart';
+/// Root widget for the UPSC Quiz Master application.
+class UpscQuizMasterApp extends StatelessWidget {
+  const UpscQuizMasterApp({super.key});
 
-import 'app_theme.dart';
-import '../core/theme/app_colors.dart';
-import '../features/notes/notes_screen.dart';
-import '../features/practice/practice_screen.dart';
-import '../features/question_bank/online_bank_screen.dart';
+  @override
+  Widget build(BuildContext context) => MaterialApp(
+        title: 'UPSC Quiz Master',
+        debugShowCheckedModeBanner: false,
+        theme: AppTheme.light,
+        darkTheme: AppTheme.dark,
+        themeMode: ThemeMode.system,
+        home: const HomeScreen(),
+      );
+}
 
 /// Owns navigation state and the small amount of session-level practice data.
 class HomeScreen extends StatefulWidget {
@@ -30,7 +37,6 @@ class _HomeScreenState extends State<HomeScreen> {
   final Set<int> completedQuestionIndexes = {};
 
   void recordAnswer(int questionIndex, bool isCorrect) {
-    // A question contributes to the session summary only once per run-through.
     if (completedQuestionIndexes.contains(questionIndex)) return;
 
     setState(() {
