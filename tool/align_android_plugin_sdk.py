@@ -41,6 +41,12 @@ def patch_gradle_file(path: Path) -> bool:
         )
         if count == 0:
             source, count = re.subn(
+                r"(?m)^(\s*)compileSdkVersion\s+.*$",
+                r"\1compileSdk = 36",
+                source,
+            )
+        if count == 0:
+            source, count = re.subn(
                 r"(?m)^(\s*)compileSdk\s*=.*$",
                 r"\1compileSdk = 36",
                 source,
