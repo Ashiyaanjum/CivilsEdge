@@ -1,0 +1,153 @@
+# UPSC Quiz Master 2.0 — Product Architecture
+
+## Product decision
+
+Scope: complete UPSC Civil Services Examination preparation — Prelims, Mains, Essay, Optional-subject preparation framework, and Personality Test / Interview preparation. This is a learning and practice product; it does not promise selection or a first-attempt result.
+
+## Product principles
+
+1. **In-app first:** papers, question text, explanations, notes, results and revision remain inside the app. External links are reserved for provenance, official verification and legal source attribution.
+2. **Authenticity is explicit:** an authentic PYQ must retain exam, year, paper, question identifier where available, official source and answer-key provenance. Curated, AI-generated and current-affairs questions must never be labelled as PYQs.
+3. **Evidence before activation:** imported and AI-generated content enters a review queue. Only editorially validated questions are available in scored tests.
+4. **Random but reproducible:** each attempt gets a fresh random question order and independently shuffled options. Persist the attempt seed/order and option mapping so review and analytics remain correct.
+5. **No false completeness:** show actual counts per subject/topic/year/paper. Never claim 50 questions or complete PYQ coverage unless the database actually contains that many validated records.
+6. **Offline-capable:** downloaded/approved question packs, saved notes, attempts and analytics work without network access. Sync and content updates are optional.
+7. **Modular Flutter code:** separate domain models, repositories, ingestion adapters, exam engines, analytics and presentation. No monolithic screen or source file.
+
+## Information architecture
+
+### Prelims
+- GS Paper I: 100 questions, 200 marks, 120 minutes.
+- CSAT Paper II: 80 questions, 200 marks, 120 minutes; qualifying threshold 33%.
+- UPSC marking: GS +2 / -2⁄3; CSAT +2.5 / -5⁄6; unanswered 0.
+- Full paper, year-wise PYQ, subject-wise, topic-wise, sectional, daily and custom tests.
+- Question palette, answered/unanswered/review states, timer, submit confirmation and auto-submit.
+- Results: score, correct, incorrect, unanswered, negative marks, accuracy, time, topic/subject breakdown and answer explanations.
+
+### Mains
+- GS I: Indian Heritage and Culture, History, Geography and Society.
+- GS II: Constitution, Polity, Governance, Social Justice and International Relations.
+- GS III: Economy, Agriculture, Science & Technology, Environment, Disaster Management and Internal Security.
+- GS IV: Ethics, Integrity and Aptitude, including case studies.
+- Answer-writing workspace with question, word-count target, timer, saved drafts, self-evaluation rubric, model answer/reference points and progress history.
+- Essay practice: themes, timed writing, outline, draft, rubric-based self-review and saved attempts.
+- Optional subjects: configurable catalogue and syllabus tracker; question/answer content added only with source and editorial review.
+
+### Interview
+- DAF/profile-based preparation workspace, issue briefs, situational questions, mock interview sessions, answer notes and reflection rubric.
+- No automated personality or selection prediction.
+
+### Shared learning
+- Subject → topic → subtopic syllabus navigator.
+- PYQ archive embedded in the app reader / imported local content catalogue.
+- Daily current affairs with publication date, publisher, source URL, summary and linked syllabus topics.
+- Notes, bookmarks, flashcards, spaced repetition, wrong-answer notebook and revision planner.
+- Search across questions, notes, papers and explanations.
+
+## Initial syllabus taxonomy
+
+- History and Culture: Ancient, Medieval, Modern, Freedom Struggle, post-independence, art and culture.
+- Indian Society: diversity, women, population, poverty, urbanisation, social empowerment.
+- Geography: physical, Indian, world, resources, agriculture, mapping and disasters.
+- Polity and Constitution: constitutional framework, rights, duties, DPSP, Parliament, executive, judiciary, federalism, local government, constitutional/statutory bodies.
+- Governance and Social Justice: policies, welfare, health, education, transparency, accountability, e-governance.
+- International Relations and Geopolitics: neighbourhood, major powers, groupings, global institutions, treaties and current issues.
+- Economy: macroeconomics, banking, monetary/fiscal policy, budget, taxation, external sector, infrastructure, inclusive growth and agriculture.
+- Environment: ecology, biodiversity, protected areas, climate, pollution, conventions and environmental governance.
+- Science and Technology: space, defence, IT/AI, biotechnology, health, energy and emerging technologies.
+- Internal Security and Disaster Management: cyber, border, organised crime, extremism, disaster risk and resilience.
+- Ethics: values, attitude, aptitude, emotional intelligence, probity and case studies.
+- CSAT: comprehension, reasoning, analytical ability, decision-making, numeracy and data interpretation.
+- Essay and Optional: configurable syllabus modules.
+
+## Question and content data model
+
+Each question must store:
+- stable ID, language, stem, options, correct answer(s), explanation and difficulty;
+- subject, topic, subtopic, syllabus node and tags;
+- format (single choice, statement set, match, chronology, map, assertion-reason, comprehension, case);
+- source class (authentic PYQ, curated, current affairs, AI draft, note-derived);
+- exam, year, paper, question number and official answer-key reference when applicable;
+- source title, publisher, canonical URL, publication/access date and licence/redistribution status;
+- review status, reviewer, review timestamp, evidence notes and content version.
+
+Near-duplicate detection should combine normalised text, token similarity and semantic similarity. Similarity is a review signal, not an automatic proof of duplication.
+
+## Data ingestion and copyright policy
+
+- Prefer official UPSC question-paper PDFs and official final answer keys as provenance.
+- Import or bundle only material that is legally redistributable. A public URL does not itself grant republication rights.
+- Where redistribution is not permitted, provide an in-app reader for user-downloaded/legally supplied documents or create original syllabus-aligned practice questions; do not silently copy a third-party question bank.
+- Preserve exact paper metadata and distinguish official answer keys from editorial explanations.
+- Parse PDFs into structured records; retain page/question references and validate extracted text. Scanned documents require OCR and human verification.
+- Content packs are versioned and checksum-verified. Update manifests declare subject, topic, year, paper, record count and licence.
+
+## Architecture
+
+- Presentation: Flutter feature modules and shared design system.
+- Domain: question, exam blueprint, answer sheet, scoring policy, syllabus node, content provenance, Mains response and analytics models.
+- Data: SQLite local-first repository; schema migrations; indexed question/attempt tables; content-pack manifest and import transactions.
+- Services: randomised paper builder, exam timer/state machine, scoring engine, analytics/weak-area engine, spaced-repetition scheduler, PDF/OCR ingestion, source adapters and optional AI drafting.
+- Sync: optional authenticated content-pack updates; local data remains usable offline.
+- AI: optional user-configured local Ollama or approved compatible endpoint. AI is an assistant for draft generation and feedback, never the authority for PYQ authenticity or answer-key truth.
+- Observability: structured, privacy-conscious error logging and CI build/test reports.
+
+## Randomisation and exam integrity
+
+- Build papers from a declared blueprint, not just a flat random pool.
+- Enforce topic/subject/difficulty distribution where the pool permits.
+- Avoid duplicates within an attempt and prioritise unseen questions across practice sessions.
+- Shuffle answer options while preserving the correct-answer mapping.
+- Store the exact attempt snapshot so later content updates cannot alter old scores.
+- When the validated pool is smaller than the blueprint, show a clear shortage and do not fabricate or repeat questions to fill the paper.
+
+## Analytics
+
+- Per-attempt: raw and net score, correct, incorrect, unanswered, negative marks, accuracy, duration and completion.
+- Per-topic: attempted, correct, incorrect, accuracy, score contribution and trend.
+- Weak-area rules should consider sample size; a topic with very few attempts is labelled insufficient data rather than weak.
+- Recommend revision from incorrect answers, low-confidence answers, repeated errors and due spaced-repetition cards.
+- Mains: track answer frequency, word count, time, rubric dimensions and self-review trend without claiming objective examiner marks.
+
+## Delivery roadmap and gates
+
+### Phase 0 — Architecture and baseline (this increment)
+- Record all-exam scope, content provenance policy, syllabus taxonomy, data model, offline architecture and acceptance criteria.
+- Inspect existing Flutter/SQLite foundations and preserve existing user data.
+
+### Phase 1 — Question-bank and Prelims engine
+- Expand taxonomy and question browsing/search.
+- Implement full exam blueprints, option/question shuffling, saved attempt snapshots, proper GS/CSAT scoring and detailed analytics.
+- Add validated content packs in controlled, source-attributed batches.
+- Gate: no topic claims 50+ until it has at least 50 distinct validated records; no paper claims complete until coverage is verified.
+
+### Phase 2 — PYQ archive
+- Import legally redistributable official papers and final keys, year by year.
+- In-app paper/question reader, source provenance, answer explanations and paper completeness dashboard.
+- Gate: reconcile question counts and answer keys against the official source for each year/paper.
+
+### Phase 3 — Mains and Essay
+- GS I–IV, essay workspace, timed writing, word count, saved drafts, rubrics, model answer references and topic analytics.
+
+### Phase 4 — Optional and Interview
+- Optional-subject syllabus tracker and extensible question/answer workspace.
+- DAF preparation, issue briefs and mock interview journal.
+
+### Phase 5 — Current affairs and intelligent revision
+- Dated current-affairs feed, source-linked summaries, syllabus mapping, spaced repetition and adaptive study plan.
+
+### Phase 6 — Production release
+- Automated unit, repository, scoring, migration, widget and integration tests.
+- Flutter analyze, Android release APK/AAB build, artifact verification, install smoke test, privacy/security review and release notes.
+
+## Acceptance criteria
+
+- Every subject/topic count is real and queryable; minimum target is 50 distinct validated questions per topic before marking it complete.
+- Full official PYQ coverage is claimed only for years/papers reconciled with official papers and answer keys and permitted for in-app distribution.
+- No question sequence or option order is permanently fixed.
+- Each attempt can be reviewed exactly as it was taken.
+- Scoring matches the selected official paper rules.
+- Results identify correct, wrong, unanswered, negative marks, net score and weak areas with sample-size context.
+- Prelims, Mains, Essay, Optional and Interview have distinct workflows appropriate to their formats.
+- Core downloaded content and learner progress work offline.
+- All automated checks pass and the APK artifact is verified before notifying the user of a completed build.
