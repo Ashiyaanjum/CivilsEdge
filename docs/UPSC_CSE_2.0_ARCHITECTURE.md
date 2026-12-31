@@ -38,12 +38,75 @@ Scope: complete UPSC Civil Services Examination preparation — Prelims, Mains, 
 - No automated personality or selection prediction.
 
 ### Shared learning
+- Complete syllabus learning centre: beginner-to-advanced explanations, key concepts, examples, mind maps, flowcharts, topic prerequisites and subject cross-links.
+- Learning-state tracking: not started, learning, practising, completed, revision due and mastered. Completion requires assessment evidence, not merely opening a lesson.
+- Skill-development studio: analytical and critical thinking, reading comprehension, logical reasoning, quantitative aptitude, memory/retention, answer writing, time management, decision-making and interview communication.
+- Interactive India and world map learning: physical geography, rivers, mountains, national parks, resources, borders, countries, capitals, international organisations and current geopolitical locations.
+- Reference explorers: constitutional articles and amendments, landmark judgments, Acts and laws, government schemes, ministries, reports, indices, Budget and Economic Survey.
+- Personal study planner with daily/weekly/monthly targets, reminders, streaks, study-time logs and adaptive schedule adjustments.
+- Dedicated AI UPSC mentor grounded in verified content, syllabus, notes and attempt history.
+- **Explain-this-to-me video studio:** learners describe or paste a topic, question, concept or doubt they did not understand and request a simple explainer video.
 - Subject → topic → subtopic syllabus navigator.
 - PYQ archive embedded in the app reader / imported local content catalogue.
 - Dedicated Current Affairs & News tab. The Hindu RSS headline/excerpt feeds are attributed, filtered by UPSC syllabus area, and linked to original articles. Times of India is provided as a direct publisher destination until written permission permits app-side RSS aggregation; its published RSS terms prohibit third-party aggregation/display.
 - Daily current affairs with publication date, publisher, source URL, summary and linked syllabus topics.
 - Notes, bookmarks, flashcards, spaced repetition, wrong-answer notebook and revision planner.
 - Search across questions, notes, papers and explanations.
+
+## Explain-this-to-me video studio
+
+The video studio converts an aspirant's stated confusion into a short, memorable lesson.
+
+### Learner flow
+1. Select a subject/topic or enter a question, concept, current-affairs story or personal description of what is unclear.
+2. Choose language, explanation level, duration and visual style. Defaults are beginner-friendly, concise and vertical.
+3. Generate a source-grounded lesson plan, script, storyboard, narration, captions and visual prompts.
+4. Preview/edit the script and storyboard before rendering.
+5. Render a vertical short lesson; offer a longer explainer when a concept needs more time.
+6. Complete 3–10 recall questions or a mini quiz. Feed results into topic mastery and revision.
+
+### Formats and styles
+- Vertical short video: default 45–90 seconds, configurable 30–180 seconds.
+- Detailed explainer: 3–8 minutes.
+- Anime/cartoon, 2D motion graphics, whiteboard, infographic, map animation, timeline, cinematic and classroom styles.
+- Simple analogies, relatable examples, step-by-step explanations, comparisons, mnemonics, recap and exam takeaways.
+- Narration, readable captions, transcript, text summary and adjustable playback speed.
+- English, Hindi and extensible Indian-language support.
+
+### UPSC lesson structure
+- What is the concept and why does it matter?
+- Background and how it works.
+- Simple example or analogy.
+- Syllabus and paper mapping.
+- Prelims facts and common traps.
+- Mains dimensions, arguments and examples.
+- Recap and knowledge check.
+
+### Grounding, quality and privacy
+- Ground static concepts in approved app learning material and cited references.
+- For current affairs, show publication date, publisher and original source links; distinguish facts, reported claims, analysis and opinion.
+- Never invent laws, constitutional provisions, statistics, judgments, quotations or answer keys. Flag uncertain/changing facts for verification.
+- Show source references in video details/transcripts; do not reproduce copyrighted articles or textbook passages verbatim.
+- Clearly label AI-generated content as a learning aid, not official UPSC material. Provide feedback and report controls.
+- Avoid misleading simplification of maps, borders, conflicts, science and legal topics.
+- Keep user doubts private and allow deletion.
+
+### Generation architecture
+- Modular asynchronous pipeline: draft → source check → script → storyboard → narration/captions → render → quality check → personal library.
+- Provider-neutral adapters for feasible local generation and optional cloud providers; do not hard-code a paid vendor.
+- Before cloud rendering, disclose data sharing, estimated time and any cost, and obtain explicit consent. No promise of unlimited free video generation.
+- Provide text/diagram/slide fallback when video generation is unavailable.
+- Support progress, cancellation, retry, failure reason and resumable status without blocking other app workflows.
+- Store lesson metadata, style/language, source references, script, duration, file location, provider/model and version. Cache locally where storage allows.
+- Link each video to its topic, transcript, follow-up quiz and revision record.
+
+### Video studio acceptance criteria
+- A learner can submit a doubt and receive a simple structured script before rendering.
+- Lessons contain syllabus mapping, supported factual claims, recap and knowledge check.
+- Style, language, duration and accessibility settings work.
+- Failed jobs never appear as completed; progress, cancellation and retry are visible.
+- Completed lessons can be replayed and linked to topic mastery.
+- Cloud processing and costs are disclosed before submission.
 
 ## Initial syllabus taxonomy
 
@@ -102,6 +165,17 @@ Near-duplicate detection should combine normalised text, token similarity and se
 - Store the exact attempt snapshot so later content updates cannot alter old scores.
 - When the validated pool is smaller than the blueprint, show a clear shortage and do not fabricate or repeat questions to fill the paper.
 
+## Skills, study planning and readiness analytics
+
+Preparation completion and examination readiness are separate measures and must never be conflated.
+- Preparation completion measures syllabus coverage, learning activities, practice and revision.
+- Examination readiness estimates demonstrated performance under relevant test conditions using sufficient recent evidence. It is not a prediction of selection or official UPSC marks.
+- Show readiness independently for Prelims GS I, CSAT, Mains GS I–IV, Essay, each selected Optional paper and Interview.
+- Display evidence window, sample size, last updated date, strengths, gaps and insufficient-data state. Never infer readiness from syllabus ticks alone.
+- Track conceptual understanding, analytical/critical thinking, comprehension, reasoning, numeracy, retention, answer structure, evidence use, time management, decision-making and communication.
+- Adaptive planning uses available study time, deadlines, topic importance, performance and revision due dates. Learners can override recommendations.
+- Study-time and streak metrics are motivational context, not proof of learning.
+
 ## Analytics
 
 - Per-attempt: raw and net score, correct, incorrect, unanswered, negative marks, accuracy, duration and completion.
@@ -109,6 +183,8 @@ Near-duplicate detection should combine normalised text, token similarity and se
 - Weak-area rules should consider sample size; a topic with very few attempts is labelled insufficient data rather than weak.
 - Recommend revision from incorrect answers, low-confidence answers, repeated errors and due spaced-repetition cards.
 - Mains: track answer frequency, word count, time, rubric dimensions and self-review trend without claiming objective examiner marks.
+- Track syllabus completion, assessed mastery, revision state and readiness separately.
+- Track video follow-up quiz performance and topic mastery changes; video views alone do not count as mastery.
 
 ## Delivery roadmap and gates
 
@@ -138,12 +214,24 @@ Near-duplicate detection should combine normalised text, token similarity and se
 - Initial in-app news reader is implemented for attributed The Hindu RSS headlines/excerpts with automated topic mapping and direct article links.
 - Times of India is linked as a required source but is not ingested into the app until written permission is obtained, because its published RSS terms prohibit third-party aggregation/display.
 - Next: editorial relevance scoring, daily digest, saved news notes, Prelims/Mains relevance summaries, syllabus mapping review, spaced repetition and adaptive study plan.
+- Add skill trainers, study planner, interactive map/reference explorers and readiness analytics.
+- Add provider-neutral explainer-video studio with script-first preview, style/language controls, asynchronous rendering, source-grounded lessons and post-video recall quizzes.
 
-### Phase 6 — Production release
+### Phase 6 — AI learning and video studio
+- Implement doubt capture and AI mentor grounding.
+- Implement script/storyboard/narration/caption generation, provider adapters, rendering job lifecycle, personal video library and post-video quizzes.
+- Validate factual grounding, copyright, privacy consent, cost disclosure and fallback behaviour.
+
+### Phase 7 — Production release
 - Automated unit, repository, scoring, migration, widget and integration tests.
 - Flutter analyze, Android release APK/AAB build, artifact verification, install smoke test, privacy/security review and release notes.
 
 ## Acceptance criteria
+- The app tracks syllabus completion separately from evidence-based exam readiness.
+- Learners can describe an unclear concept and receive a simple, exciting explanation script before optional video rendering.
+- Anime/cartoon and other styles, vertical short videos and longer explainers are supported.
+- Video lessons include captions/transcripts, syllabus mapping, source-aware explanations, recap and follow-up knowledge checks.
+- Video jobs are asynchronous, cancellable and retryable; costs and external data sharing are disclosed before cloud generation.
 
 - Every subject/topic count is real and queryable; minimum target is 50 distinct validated questions per topic before marking it complete.
 - Full official PYQ coverage is claimed only for years/papers reconciled with official papers and answer keys and permitted for in-app distribution.
