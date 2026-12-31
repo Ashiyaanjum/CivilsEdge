@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 /// Provenance categories required by the dynamic question bank.
 enum QuestionSourceType { uploadedNotes, aiGenerated, internetResearch, authenticPyq, curatedPractice }
 enum QuestionDifficulty { easy, moderate, difficult }
@@ -34,7 +36,7 @@ class QuestionRecord {
 
   Map<String, Object?> toMap() => {
     'id': id, 'subject': subject, 'topic': topic, 'subtopic': subtopic,
-    'prompt': prompt, 'options_json': options.join('\u001f'),
+    'prompt': prompt, 'options_json': jsonEncode(options),
     'correct_option': correctOption, 'explanation': explanation,
     'source_type': sourceType.name, 'difficulty': difficulty.name,
     'format': format.name, 'source_title': sourceTitle,
@@ -51,7 +53,7 @@ class QuestionRecord {
       id: map['id'] as String, subject: map['subject'] as String,
       topic: map['topic'] as String, subtopic: map['subtopic'] as String? ?? '',
       prompt: map['prompt'] as String,
-      options: (map['options_json'] as String).split('\u001f'),
+      options: (jsonDecode(map['options_json'] as String) as List).whereType<String>().toList(),
       correctOption: map['correct_option'] as int,
       explanation: map['explanation'] as String,
       sourceType: enumValue(QuestionSourceType.values, map['source_type'], QuestionSourceType.curatedPractice),
