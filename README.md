@@ -1,10 +1,16 @@
 # UPSC Quiz Master
 
-Android-first Flutter app for UPSC Civil Services Prelims preparation.
+Android-first Flutter application evolving into a complete UPSC Civil Services preparation platform: Prelims, Mains, Essay, Optional-subject framework and Interview.
+
+## Current build status
+
+The existing APK is an early foundation, not the completed 2.0 product. It still bundles only 20 curated starter questions. The all-exam 2.0 scope is documented in [docs/UPSC_CSE_2.0_ARCHITECTURE.md](docs/UPSC_CSE_2.0_ARCHITECTURE.md). Do not interpret roadmap items as already shipped.
 
 ## Included in this build
 - Material 3 navy/white interface with system light/dark theme.
 - 20 built-in curated practice questions with explanations and subject filters; curated items are not labelled as UPSC PYQs.
+- Dynamic question-bank engine with randomised question and option order, persistent attempts, bookmarks, and revision selection.
+- Quiz completion summary now reports correct, incorrect, unanswered, estimated negative marks/net score, and topic-level weak-area signals.
 - Dynamic question-bank foundation with a versioned SQLite store, source metadata, review queue, duplicate checks, bookmarks, attempt history, randomised practice, timed mock tests and incorrect-question revision.
 - Public online question records can be imported as pending-review drafts; user-selected HTTPS reports can be used to generate source-attributed question drafts.
 - TXT, MD and CSV notes can be used as evidence for local Ollama / OpenAI-compatible AI question drafts.
@@ -16,7 +22,7 @@ Android-first Flutter app for UPSC Civil Services Prelims preparation.
 ## Important limitations
 - The online bank depends on the third-party public API and currently loads a bounded first batch; it does not guarantee every historical question is indexed.
 - Verify all questions and answer keys against official UPSC papers and keys.
-- Notes upload and local storage support PDF, DOCX, PPTX, TXT and images. Evidence extraction and AI draft generation currently support TXT, MD and CSV only; PDF/Office extraction and image OCR remain future work. AI generation requires a reachable OpenAI-compatible endpoint (Ollama is supported). Drafts and public records require manual review before activation. Automatic current-affairs discovery, background generation and semantic duplicate checks are not yet implemented. The initial curated pool is 20 questions, so topics do not yet meet the 50-question target. The app shows actual validated counts.
+- Notes upload and local storage support PDF, DOCX, PPTX, TXT and images. Evidence extraction and AI draft generation currently support TXT, MD and CSV only; PDF/Office extraction and image OCR remain future work. AI generation requires a reachable OpenAI-compatible endpoint (Ollama is supported). Drafts and public records require manual review before activation. Automatic current-affairs discovery, background generation and semantic duplicate checks are not yet implemented. The initial curated pool is 20 questions, so topics do not yet meet the 50-question target. The all-exam 2.0 architecture is a staged implementation plan; Mains, Essay, Optional and Interview workflows are not yet shipped. The app shows actual validated counts.
 - Network access is required to refresh online question data. Uploaded notes remain on the device.
 
 ## Data sources
