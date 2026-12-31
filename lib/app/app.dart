@@ -74,8 +74,8 @@ class _HomeScreenState extends State<HomeScreen> {
               context: context,
               applicationName: 'UPSC Quiz Master',
               applicationVersion: '1.1.0',
-              children: const [
-                Text('Online question catalogue and a private, on-device notes library. Internet is required to refresh online data.'),
+              children: [
+                const Text('Online question catalogue and a private, on-device notes library. Internet is required to refresh online data.'),
                 TextButton(
                   onPressed: () => launchUrl(Uri.parse(privacyPolicyUrl), mode: LaunchMode.externalApplication),
                   child: Text('Privacy policy'),
