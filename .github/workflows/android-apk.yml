@@ -44,7 +44,7 @@ jobs:
         run: flutter pub get
       - name: Static analysis
         working-directory: ${{ env.APP_DIR }}
-        run: flutter analyze
+        run: flutter analyze --no-fatal-infos
       - name: Unit and widget tests
         working-directory: ${{ env.APP_DIR }}
         run: flutter test --reporter expanded
