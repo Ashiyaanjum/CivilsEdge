@@ -242,3 +242,33 @@ Preparation completion and examination readiness are separate measures and must 
 - Prelims, Mains, Essay, Optional and Interview have distinct workflows appropriate to their formats.
 - Core downloaded content and learner progress work offline.
 - All automated checks pass and the APK artifact is verified before notifying the user of a completed build.
+
+## Confirmed rollout decisions
+
+- **Languages:** English and Hindi are the first supported product languages. User-facing strings, syllabus labels, explanations, narration and search must carry locale-aware content. Content without a reviewed translation falls back visibly to English; do not machine-translate official questions or answer keys without review.
+- **Exam audience:** UPSC CSE is the first complete exam track. The domain model and content taxonomy must support State PSC tracks without pretending every state has the same syllabus, paper pattern, language policy or marking scheme. Each State PSC profile must be separately versioned against that state's latest official notification before its tests are enabled.
+- **Optional subjects:** support the complete configurable UPSC optional-subject choice catalogue, including literature choices. Catalogue presence is not a claim that study notes, PYQs or model answers are already available. Each subject's content coverage and validated question counts must be shown independently.
+- **Offline:** strong offline support is a core requirement. Learners can use downloaded/approved syllabus and question packs, saved notes, bookmarks, revision cards, attempts and local analytics without a network. Sync, news refresh, cloud AI and video rendering are online-dependent and must show clear offline states. Downloads need version, source, size, licence, checksum and update status metadata.
+
+## Offline-first content and sync contract
+
+1. A local repository is the source of truth for learner-created notes, bookmarks, attempts, answer drafts and revision state.
+2. Downloadable content packs are versioned and verified before activation. A partial or corrupt download must not replace the last valid pack.
+3. Every record that may sync has a stable ID, schema version, updated timestamp and deletion marker where appropriate.
+4. Sync is explicit and retryable. Resolve conflicts deterministically and never silently overwrite a newer answer draft or user note.
+5. The app must remain navigable and useful when a request times out, the device is offline or a content provider is unavailable.
+6. Clearly distinguish cached content from current content, and display the last successful refresh time.
+7. Do not store credentials or API secrets in local content packs. Protect sensitive local data using platform-secure storage and encrypted database/files where required by the threat model.
+
+## State PSC expansion contract
+
+State PSC support is a family of independent exam profiles, not a single generic state exam. Each profile must define its state, commission, notification year/version, language options, stages, paper blueprint, marks, duration, negative marking, qualifying rules, syllabus, official source URLs and last verification date. Until those fields are sourced from the relevant commission's current official notification, show the profile as a configurable preview and do not generate a purported official mock test.
+
+## Bilingual content quality
+
+- Keep stable language-neutral IDs for subjects, topics, questions and learning objectives.
+- Store English and Hindi labels as separate reviewed fields, not as translated IDs.
+- Preserve official legal and constitutional terminology and provide the original term alongside a plain-language explanation where helpful.
+- Search should support both language labels and stable identifiers.
+- Track translation review status and source provenance per content item.
+- Never imply that a question is an official Hindi/English translation unless it is sourced from the official paper.
