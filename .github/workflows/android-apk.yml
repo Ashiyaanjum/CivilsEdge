@@ -97,11 +97,12 @@ jobs:
           print(f"Applied compileSdk 36 override in {p}")
           PY
       - name: Resolve dependencies
-      - name: Generate Android launcher icons
-        run: dart run flutter_launcher_icons
-
         working-directory: ${{ env.APP_DIR }}
         run: flutter pub get
+
+      - name: Generate Android launcher icons
+        working-directory: ${{ env.APP_DIR }}
+        run: dart run flutter_launcher_icons
       - name: Static analysis
         working-directory: ${{ env.APP_DIR }}
         run: flutter analyze --no-fatal-infos
