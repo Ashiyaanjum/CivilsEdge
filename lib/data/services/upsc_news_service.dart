@@ -12,7 +12,7 @@ class UpscNewsService {
     (category: 'National', url: 'https://www.thehindu.com/news/national/feeder/default.rss'),
     (category: 'International Relations', url: 'https://www.thehindu.com/news/international/feeder/default.rss'),
     (category: 'Science & Technology', url: 'https://www.thehindu.com/sci-tech/feeder/default.rss'),
-    (category: 'Economy', url: 'https://www.thehindubusinessline.com/feeder/default.rss'),
+    (category: 'Economy', url: 'https://www.thehindu.com/business/feeder/default.rss'),
     (category: 'Environment', url: 'https://www.thehindu.com/sci-tech/energy-and-environment/feeder/default.rss'),
   ];
   final http.Client _client;
