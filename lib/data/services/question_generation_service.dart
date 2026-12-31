@@ -35,8 +35,8 @@ class QuestionGenerationService {
     if (!isConfigured) throw StateError('Configure QUESTION_AI_BASE_URL and QUESTION_AI_MODEL first.');
     if (evidenceText.trim().length < 100) throw ArgumentError('At least 100 characters of evidence are required.');
     final prompt = '''
-Create up to \${count.clamp(1, 50)} original UPSC Prelims questions.
-Subject: $subject. Topic: $topic. Difficulty: \${difficulty.name}.
+Create up to ${count.clamp(1, 50)} original UPSC Prelims questions.
+Subject: $subject. Topic: $topic. Difficulty: ${difficulty.name}.
 Use ONLY the supplied evidence. Do not invent facts, dates or answer keys.
 Vary conceptual, statement-based, analytical, application, assertion-reason,
 matching and chronology formats when supported by evidence.
@@ -50,7 +50,7 @@ $evidenceText
     final response = await _client.post(Uri.parse('$base/chat/completions'),
       headers: {
         'Content-Type': 'application/json',
-        if (_settings.apiKey.isNotEmpty) 'Authorization': 'Bearer \${_settings.apiKey}',
+        if (_settings.apiKey.isNotEmpty) 'Authorization': 'Bearer ${_settings.apiKey}',
       },
       body: jsonEncode({
         'model': _settings.model,
@@ -61,7 +61,7 @@ $evidenceText
         ],
       })).timeout(const Duration(seconds: 120));
     if (response.statusCode < 200 || response.statusCode >= 300) {
-      throw Exception('Question AI returned HTTP \${response.statusCode}.');
+      throw Exception('Question AI returned HTTP ${response.statusCode}.');
     }
     final envelope = jsonDecode(response.body);
     final choices = envelope is Map ? envelope['choices'] : null;
@@ -84,7 +84,7 @@ $evidenceText
       final format = QuestionFormat.values.where((item) => item.name == formatName).firstOrNull
           ?? QuestionFormat.singleCorrect;
       drafts.add(QuestionRecord(
-        id: 'draft-ai-\${now}-\${i + 1}', subject: subject, topic: topic,
+        id: 'draft-ai-${now}-${i + 1}', subject: subject, topic: topic,
         prompt: row['prompt'] as String, options: options, correctOption: answer,
         explanation: row['explanation'] as String, sourceType: sourceType,
         difficulty: difficulty, format: format, sourceTitle: sourceTitle,
