@@ -38,6 +38,7 @@ class _HomeScreenState extends State<HomeScreen> {
   int answered = 0;
   int correct = 0;
   final ProgressRepository progressRepository = ProgressRepository();
+  final List<Widget?> cachedFeaturePages = List<Widget?>.filled(5, null);
 
   @override
   void initState() {
@@ -84,25 +85,38 @@ class _HomeScreenState extends State<HomeScreen> {
     });
   }
 
+  Widget _createFeaturePage(int index) => switch (index) {
+        1 => PracticeScreen(onResult: recordAnswer),
+        2 => const OnlineBankScreen(),
+        3 => const NotesScreen(),
+        _ => const SizedBox.shrink(),
+      };
+
   @override
   Widget build(BuildContext context) {
-    final Widget currentPage = switch (selectedTab) {
-      0 => DashboardScreen(
+    final pages = List<Widget>.generate(5, (index) {
+      if (index == 0) {
+        return DashboardScreen(
           answered: answered,
           correct: correct,
           onPractice: () => setState(() => selectedTab = 1),
           onQuestionBank: () => setState(() => selectedTab = 2),
           onNotes: () => setState(() => selectedTab = 3),
-        ),
-      1 => PracticeScreen(onResult: recordAnswer),
-      2 => const OnlineBankScreen(),
-      3 => const NotesScreen(),
-      _ => ProgressScreen(
+        );
+      }
+      if (index == 4) {
+        return ProgressScreen(
           answered: answered,
           correct: correct,
           onReset: resetProgress,
-        ),
-    };
+        );
+      }
+
+      if (index == selectedTab) {
+        cachedFeaturePages[index] ??= _createFeaturePage(index);
+      }
+      return cachedFeaturePages[index] ?? const SizedBox.shrink();
+    });
 
     return Scaffold(
       appBar: AppBar(
@@ -126,7 +140,9 @@ class _HomeScreenState extends State<HomeScreen> {
           ),
         ],
       ),
-      body: SafeArea(child: currentPage),
+      body: SafeArea(
+        child: IndexedStack(index: selectedTab, children: pages),
+      ),
       bottomNavigationBar: NavigationBar(
         selectedIndex: selectedTab,
         onDestinationSelected: (index) => setState(() => selectedTab = index),
