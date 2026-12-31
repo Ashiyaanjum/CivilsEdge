@@ -48,12 +48,36 @@ class _NotesScreenState extends State<NotesScreen> {
 
   /// Restores the saved file index and ignores entries whose file was removed.
   Future<void> loadFiles() async {
-    final preferences = await SharedPreferences.getInstance();
-    final storedFiles = preferences.getStringList(storageKey) ?? [];
-    files
-      ..clear()
-      ..addAll(storedFiles.map((entry) => NoteFile.fromJson(jsonDecode(entry) as Map<String, dynamic>)).where((note) => File(note.path).existsSync()));
-    if (mounted) setState(() => loading = false);
+    try {
+      final preferences = await SharedPreferences.getInstance();
+      final storedFiles = preferences.getStringList(storageKey) ?? [];
+      final restoredFiles = <NoteFile>[];
+
+      for (final entry in storedFiles) {
+        try {
+          final decoded = jsonDecode(entry);
+          if (decoded is! Map<String, dynamic>) continue;
+          final note = NoteFile.fromJson(decoded);
+          if (await File(note.path).exists()) restoredFiles.add(note);
+        } catch (_) {
+          // Skip malformed metadata rather than preventing the notes screen from opening.
+        }
+      }
+
+      if (!mounted) return;
+      setState(() {
+        files
+          ..clear()
+          ..addAll(restoredFiles);
+        loading = false;
+      });
+    } catch (exception) {
+      if (!mounted) return;
+      setState(() {
+        loading = false;
+        message = 'Could not load saved notes: $exception';
+      });
+    }
   }
 
   Future<void> saveFiles() async {
@@ -104,12 +128,14 @@ class _NotesScreenState extends State<NotesScreen> {
     try {
       final file = File(note.path);
       if (await file.exists()) await file.delete();
-    } catch (_) {
-      // Remove the stale index entry even if the underlying file is already gone.
+      files.remove(note);
+      await saveFiles();
+      if (mounted) setState(() => message = 'Note deleted from this device.');
+    } catch (exception) {
+      if (mounted) {
+        setState(() => message = 'Could not delete note: $exception');
+      }
     }
-    files.remove(note);
-    await saveFiles();
-    if (mounted) setState(() {});
   }
 
   String sizeLabel(int bytes) => bytes < 1048576 ? '${(bytes / 1024).ceil()} KB' : '${(bytes / 1048576).toStringAsFixed(1)} MB';
