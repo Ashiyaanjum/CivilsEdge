@@ -13,12 +13,18 @@ class PracticeScreen extends StatefulWidget {
 
 class _PracticeScreenState extends State<PracticeScreen> {
   int index = 0;
+  String selectedSubject = 'All subjects';
   int? selected;
   bool submitted = false;
 
+  List<QuizQuestion> get activeQuestions => selectedSubject == 'All subjects'
+      ? starterQuestions
+      : starterQuestions.where((question) => question.subject == selectedSubject).toList();
+
   @override
   Widget build(BuildContext context) {
-    final question = starterQuestions[index];
+    final questions = activeQuestions;
+    final question = questions[index % questions.length];
 
     return ListView(
       padding: const EdgeInsets.all(18),
@@ -27,11 +33,33 @@ class _PracticeScreenState extends State<PracticeScreen> {
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
             const Text('STARTER PRACTICE', style: TextStyle(fontWeight: FontWeight.bold, letterSpacing: 1, color: Color(0xFF142B4A))),
-            Text('${index + 1} / ${starterQuestions.length}', style: const TextStyle(color: Colors.grey)),
+            Text('${index + 1} / ${questions.length}', style: const TextStyle(color: Colors.grey)),
           ],
         ),
         const SizedBox(height: 10),
-        LinearProgressIndicator(value: (index + 1) / starterQuestions.length, borderRadius: BorderRadius.circular(10)),
+        DropdownButtonFormField<String>(
+          value: selectedSubject,
+          decoration: const InputDecoration(
+            labelText: 'Filter by subject',
+            border: OutlineInputBorder(),
+            isDense: true,
+          ),
+          items: [
+            'All subjects',
+            ...starterQuestions.map((question) => question.subject).toSet().toList()..sort(),
+          ].map((subject) => DropdownMenuItem(value: subject, child: Text(subject))).toList(),
+          onChanged: (subject) {
+            if (subject == null) return;
+            setState(() {
+              selectedSubject = subject;
+              index = 0;
+              selected = null;
+              submitted = false;
+            });
+          },
+        ),
+        const SizedBox(height: 10),
+        LinearProgressIndicator(value: (index + 1) / questions.length, borderRadius: BorderRadius.circular(10)),
         const SizedBox(height: 20),
         Wrap(spacing: 8, children: [Chip(label: Text(question.subject)), Chip(label: Text(question.topic))]),
         const SizedBox(height: 14),
@@ -63,7 +91,7 @@ class _PracticeScreenState extends State<PracticeScreen> {
               : () {
                   if (submitted) {
                     setState(() {
-                      index = (index + 1) % starterQuestions.length;
+                      index = (index + 1) % questions.length;
                       selected = null;
                       submitted = false;
                     });
