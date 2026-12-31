@@ -49,16 +49,16 @@ class _HomeScreenState extends State<HomeScreen> {
   final Set<int> completed = {};
   @override
   Widget build(BuildContext context) {
-    final pages = [
-      _dashboard(),
-      PracticeScreen(onResult: (index, isCorrect) {
-        if (!completed.contains(index)) setState(() { completed.add(index); answered++; if (isCorrect) correct++; });
-      }),
-      const OnlineBankScreen(), const NotesScreen(), _progress(),
-    ];
+    final currentPage = tab == 0 ? _dashboard()
+      : tab == 1 ? PracticeScreen(onResult: (index, isCorrect) {
+          if (!completed.contains(index)) setState(() { completed.add(index); answered++; if (isCorrect) correct++; });
+        })
+      : tab == 2 ? const OnlineBankScreen()
+      : tab == 3 ? const NotesScreen()
+      : _progress();
     return Scaffold(
       appBar: AppBar(title: const Text('UPSC Quiz Master', style: TextStyle(fontWeight: FontWeight.w800)), actions: [IconButton(tooltip: 'About', onPressed: () => showAboutDialog(context: context, applicationName: 'UPSC Quiz Master', applicationVersion: '1.1.0', children: const [Text('Online question catalogue and a private, on-device notes library. Internet is required to refresh online data.')] ), icon: const Icon(Icons.info_outline))]),
-      body: SafeArea(child: IndexedStack(index: tab, children: pages)),
+      body: SafeArea(child: currentPage),
       bottomNavigationBar: NavigationBar(selectedIndex: tab, onDestinationSelected: (v) => setState(() => tab = v), destinations: const [
         NavigationDestination(icon: Icon(Icons.dashboard_outlined), selectedIcon: Icon(Icons.dashboard), label: 'Home'),
         NavigationDestination(icon: Icon(Icons.quiz_outlined), selectedIcon: Icon(Icons.quiz), label: 'Practice'),
