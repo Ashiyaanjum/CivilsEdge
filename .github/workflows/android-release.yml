@@ -1,0 +1,202 @@
+name: Android Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      publish_to_play:
+        description: Publish the signed bundle to the selected Google Play track
+        required: true
+        type: boolean
+        default: false
+      play_track:
+        description: Google Play release track
+        required: true
+        type: choice
+        options:
+          - internal
+          - alpha
+          - beta
+          - production
+        default: internal
+
+permissions:
+  contents: write
+
+concurrency:
+  group: android-release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build-signed-release:
+    name: Build signed APK and App Bundle
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Validate release secrets
+        env:
+          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          for name in KEYSTORE_BASE64 KEYSTORE_PASSWORD KEY_ALIAS KEY_PASSWORD; do
+            if [ -z "${!name}" ]; then
+              echo "::error::Missing GitHub Actions secret: ANDROID_${name#KEYSTORE_}"
+              exit 1
+            fi
+          done
+
+      - name: Generate Android project files
+        run: |
+          if [ ! -d android ]; then
+            flutter create --platforms=android --org com.upscquizmaster .
+          fi
+
+      - name: Configure SDK levels and release signing
+        env:
+          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+
+          gradle = Path("android/app/build.gradle.kts")
+          if not gradle.exists():
+              raise SystemExit("Expected Kotlin Android app Gradle file was not generated.")
+
+          source = gradle.read_text()
+          source = re.sub(r'compileSdk\s*=\s*flutter\.compileSdkVersion', 'compileSdk = 36', source)
+          source = re.sub(r'targetSdk\s*=\s*flutter\.targetSdkVersion', 'targetSdk = 36', source)
+
+          if 'import java.util.Properties' not in source:
+              source = 'import java.util.Properties\\nimport java.io.FileInputStream\\n\\n' + source
+
+          signing_loader = """
+          val releaseKeystoreProperties = Properties()
+          val releaseKeystoreFile = rootProject.file("key.properties")
+          if (releaseKeystoreFile.exists()) {
+              releaseKeystoreProperties.load(FileInputStream(releaseKeystoreFile))
+          }
+
+          """
+          if "val releaseKeystoreProperties" not in source:
+              source = source.replace("android {", signing_loader + "android {", 1)
+
+          signing_config = """
+              signingConfigs {
+                  create("release") {
+                      keyAlias = releaseKeystoreProperties["keyAlias"] as String
+                      keyPassword = releaseKeystoreProperties["keyPassword"] as String
+                      storeFile = file(releaseKeystoreProperties["storeFile"] as String)
+                      storePassword = releaseKeystoreProperties["storePassword"] as String
+                  }
+              }
+
+          """
+          if 'create("release")' not in source:
+              source = source.replace("    buildTypes {", signing_config + "    buildTypes {", 1)
+
+          source, count = re.subn(
+              r'(release\\s*\\{)',
+              r'\\1\\n            signingConfig = signingConfigs.getByName("release")',
+              source,
+              count=1,
+          )
+          if count != 1:
+              raise SystemExit("Could not locate the release build type to configure signing.")
+
+          gradle.write_text(source)
+          PY
+
+          echo "$KEYSTORE_BASE64" | base64 --decode > android/app/upload-keystore.jks
+          cat > android/key.properties <<EOF
+          storePassword=$KEYSTORE_PASSWORD
+          keyPassword=$KEY_PASSWORD
+          keyAlias=$KEY_ALIAS
+          storeFile=upload-keystore.jks
+          EOF
+
+      - name: Resolve dependencies
+        run: flutter pub get
+
+      - name: Static analysis
+        run: flutter analyze --no-fatal-infos
+
+      - name: Run unit and widget tests
+        run: flutter test --reporter expanded
+
+      - name: Build signed APK
+        run: flutter build apk --release
+
+      - name: Build signed Android App Bundle
+        run: flutter build appbundle --release
+
+      - name: Verify release outputs
+        run: |
+          test -s build/app/outputs/flutter-apk/app-release.apk
+          test -s build/app/outputs/bundle/release/app-release.aab
+          sha256sum build/app/outputs/flutter-apk/app-release.apk build/app/outputs/bundle/release/app-release.aab > build/release-sha256.txt
+
+      - name: Upload signed release files
+        uses: actions/upload-artifact@v4
+        with:
+          name: upsc-quiz-master-release-${{ github.ref_name }}
+          path: |
+            build/app/outputs/flutter-apk/app-release.apk
+            build/app/outputs/bundle/release/app-release.aab
+            build/release-sha256.txt
+          if-no-files-found: error
+          retention-days: 90
+
+      - name: Publish GitHub Release for version tags
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          generate_release_notes: true
+          files: |
+            build/app/outputs/flutter-apk/app-release.apk
+            build/app/outputs/bundle/release/app-release.aab
+            build/release-sha256.txt
+
+  publish-to-google-play:
+    name: Upload App Bundle to Google Play
+    needs: build-signed-release
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.publish_to_play == true }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download signed release files
+        uses: actions/download-artifact@v4
+        with:
+          pattern: upsc-quiz-master-release-*
+          path: release
+          merge-multiple: true
+
+      - name: Upload to Google Play
+        uses: r0adkll/upload-google-play@v1
+        with:
+          serviceAccountJsonPlainText: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+          packageName: com.upscquizmaster.upsc_quiz_master
+          releaseFiles: release/app-release.aab
+          track: ${{ inputs.play_track }}
+          status: draft
