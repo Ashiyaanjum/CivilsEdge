@@ -1,15 +1,26 @@
 # UPSC Quiz Master
 
-Android-first Flutter app for UPSC Prelims practice.
+Android-first Flutter app for UPSC Civil Services Prelims preparation.
 
-## Included in this initial runnable foundation
+## Included in this build
 - Material 3 navy/white interface with system light/dark theme.
-- Dashboard, subject browser, practice mode and progress overview.
-- Offline starter question bank with explanations.
-- Four-option single-correct practice flow and immediate feedback.
+- Built-in starter practice questions with explanations.
+- Online question-bank screen requesting public paper metadata and question records from Cortex Desk's open JSON endpoints.
+- Previous-year paper catalogue with PDF links when supplied by the data source.
+- Direct links to UPSC's official previous-exam archive and the National Digital Library of India Prelims archive.
+- Local notes library: upload PDF, DOCX, PPTX, TXT, JPG, JPEG and PNG files; files are copied to app-private storage and can be opened or deleted.
+- Online question records are kept separate from the built-in starter practice set.
 
-## Current limitations
-This is an initial runnable foundation, not the full planned product. Progress is currently in memory and resets when the app restarts. Persistent SQLite storage, document import, scanned-PDF OCR, handwriting recognition, local AI inference, question authoring/review, mock exams, spaced repetition, persistent analytics and backup/restore are not yet implemented. The five included questions are starter examples, not a comprehensive UPSC question bank.
+## Important limitations
+- The online bank depends on the third-party public API and currently loads a bounded first batch; it does not guarantee every historical question is indexed.
+- Verify all questions and answer keys against official UPSC papers and keys.
+- Notes upload and local storage are implemented. OCR, handwriting recognition, document text extraction, AI question generation from notes, persistent practice history, mock exams, spaced repetition and backup/restore are not implemented yet.
+- Network access is required to refresh online question data. Uploaded notes remain on the device.
+
+## Data sources
+- UPSC official previous exam details: https://www.upsc.gov.in/previous-exam-details/?q=Civil+Services
+- National Digital Library of India Prelims archive: https://test.ndl.iitkgp.ac.in/cd_document/upsc_cs/upsc_cse/01_prelim_root
+- Cortex Desk open data endpoints: https://cortexdesk.in/open (credit the provider and check its current content licence before redistribution).
 
 ## Build
 GitHub Actions builds and tests the Android APK on pushes to main. The artifact is named `upsc-quiz-master-android-apk`.
