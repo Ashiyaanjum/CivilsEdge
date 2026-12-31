@@ -35,9 +35,7 @@ class QuestionSelector {
     add(unseen);
     if (result.length < count) add(incorrect);
     if (result.length < count) add(pool);
-    while (result.length < count) {
-      result.add(pool[rng.nextInt(pool.length)]);
-    }
+    // Never pad a quiz with duplicates. The caller displays the real pool size.
     result.shuffle(rng);
     return result;
   }
