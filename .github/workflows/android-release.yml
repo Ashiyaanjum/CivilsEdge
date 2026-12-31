@@ -159,7 +159,7 @@ jobs:
           sha256sum build/app/outputs/flutter-apk/app-release.apk build/app/outputs/bundle/release/app-release.aab > build/release-sha256.txt
 
       - name: Upload signed release files
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: upsc-quiz-master-release-${{ github.ref_name }}
           path: |
