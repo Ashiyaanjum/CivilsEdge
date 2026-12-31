@@ -8,7 +8,7 @@ List<QuestionRecord> buildStarterQuestionRecords() {
   return List.generate(starterQuestions.length, (index) {
     final q = starterQuestions[index];
     return QuestionRecord(
-      id: 'curated-starter-\${index + 1}',
+      id: 'curated-starter-${index + 1}',
       subject: q.subject,
       topic: q.topic,
       prompt: q.prompt,
