@@ -43,6 +43,52 @@ jobs:
           if ! grep -q 'android.permission.INTERNET' "$MANIFEST"; then
             sed -i '/<application/i\    <uses-permission android:name="android.permission.INTERNET"/>' "$MANIFEST"
           fi
+      - name: Raise Android plugin compile SDK to 36
+        working-directory: ${{ env.APP_DIR }}
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          groovy = Path("android/build.gradle")
+          kotlin = Path("android/build.gradle.kts")
+          groovy_fix = """
+          // Ensure Android library plugins use API 36 for current AndroidX metadata.
+          subprojects {
+              afterEvaluate {
+                  def androidExtension = extensions.findByName("android")
+                  if (androidExtension != null) {
+                      androidExtension.compileSdkVersion(36)
+                  }
+              }
+          }
+          """
+          kotlin_fix = """
+          // Ensure Android library plugins use API 36 for current AndroidX metadata.
+          subprojects {
+              afterEvaluate {
+                  val androidExtension = extensions.findByName("android")
+                  if (androidExtension != null) {
+                      val setter = androidExtension.javaClass.methods.firstOrNull {
+                          it.name == "setCompileSdkVersion" && it.parameterCount == 1
+                      }
+                      setter?.invoke(androidExtension, 36)
+                  }
+              }
+          }
+          """
+          if groovy.exists():
+              p = groovy
+              addition = groovy_fix
+          elif kotlin.exists():
+              p = kotlin
+              addition = kotlin_fix
+          else:
+              raise SystemExit("Android root Gradle build file not found")
+          current = p.read_text()
+          if "Ensure Android library plugins use API 36" not in current:
+              p.write_text(current.rstrip() + "\\n\\n" + addition.lstrip())
+          print(f"Applied compileSdk 36 override in {p}")
+          PY
       - name: Resolve dependencies
         working-directory: ${{ env.APP_DIR }}
         run: flutter pub get
