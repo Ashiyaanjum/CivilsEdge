@@ -61,7 +61,7 @@ jobs:
           groovy_fix = """
           // Ensure Android library plugins use API 36 for current AndroidX metadata.
           subprojects {
-              afterEvaluate {
+              plugins.withId("com.android.library") {
                   def androidExtension = extensions.findByName("android")
                   if (androidExtension != null) {
                       androidExtension.compileSdkVersion(36)
@@ -72,7 +72,7 @@ jobs:
           kotlin_fix = """
           // Ensure Android library plugins use API 36 for current AndroidX metadata.
           subprojects {
-              afterEvaluate {
+              plugins.withId("com.android.library") {
                   val androidExtension = extensions.findByName("android")
                   if (androidExtension != null) {
                       val setter = androidExtension.javaClass.methods.firstOrNull {
