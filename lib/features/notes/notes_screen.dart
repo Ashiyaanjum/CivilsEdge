@@ -61,11 +61,6 @@ class _NotesScreenState extends State<NotesScreen> {
   }
 
   Future<void> _generateQuestions(NoteFile note) async {
-    final extension = note.name.split('.').last.toLowerCase();
-    if (!['txt', 'md', 'csv'].contains(extension)) {
-      setState(() => message = 'Question extraction is currently enabled for TXT, MD and CSV files. PDF/Office/OCR extraction is not active yet.');
-      return;
-    }
     final subjectController = TextEditingController();
     final topicController = TextEditingController();
     final confirmed = await showDialog<bool>(
@@ -237,7 +232,7 @@ class _NotesScreenState extends State<NotesScreen> {
             SizedBox(height: 8),
             Text('PDF · DOCX · PPTX · TXT · MD · CSV · JPG · JPEG · PNG'),
             SizedBox(height: 6),
-            Text('TXT, MD and CSV files can be sent to the configured AI question generator. PDF/DOCX/PPTX extraction and image OCR are not active yet.', style: TextStyle(color: Colors.grey, fontSize: 12)),
+            Text('Selectable text can be extracted from PDF, DOCX, PPTX, TXT, MD and CSV files for AI question drafts. Scanned-document and image OCR are not active yet.', style: TextStyle(color: Colors.grey, fontSize: 12)),
           ]),
         )),
         if (message != null) Padding(padding: const EdgeInsets.symmetric(vertical: 8), child: Text(message!, style: const TextStyle(color: Colors.green))),
