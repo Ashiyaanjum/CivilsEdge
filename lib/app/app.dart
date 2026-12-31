@@ -37,7 +37,6 @@ class _HomeScreenState extends State<HomeScreen> {
   int selectedTab = 0;
   int answered = 0;
   int correct = 0;
-  final Set<int> completedQuestionIndexes = {};
   final ProgressRepository progressRepository = ProgressRepository();
 
   @override
@@ -60,10 +59,7 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   void recordAnswer(int questionIndex, bool isCorrect) {
-    if (completedQuestionIndexes.contains(questionIndex)) return;
-
     setState(() {
-      completedQuestionIndexes.add(questionIndex);
       answered++;
       if (isCorrect) correct++;
     });
