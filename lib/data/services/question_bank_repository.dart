@@ -163,7 +163,7 @@ class QuestionBankRepository {
       SELECT subject, topic, COUNT(*) AS available FROM questions
       WHERE review_status = 'validated' GROUP BY subject, topic ORDER BY subject, topic
     ''');
-    return {for (final row in rows) '\${row['subject']}::\${row['topic']}': row['available'] as int};
+    return {for (final row in rows) '${row['subject']}::${row['topic']}': row['available'] as int};
   }
 
   Future<void> saveGenerationJob({
