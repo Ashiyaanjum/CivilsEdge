@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 import 'package:url_launcher/url_launcher.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../core/constants/app_constants.dart';
 
@@ -15,6 +16,9 @@ class OnlineBankScreen extends StatefulWidget {
 }
 
 class _OnlineBankScreenState extends State<OnlineBankScreen> {
+  static const String cacheKey = 'online_question_bank_cache_v1';
+  bool showingCachedData = false;
+  DateTime? lastUpdatedAt;
   bool loading = false;
   bool loadingMore = false;
   String? error;
@@ -60,24 +64,82 @@ class _OnlineBankScreenState extends State<OnlineBankScreen> {
           ? (questionJson['questions'] ?? questionJson['items'] ?? questionJson['data'] ?? [])
           : questionJson;
 
+      final parsedPapers = paperRows is List
+          ? paperRows.whereType<Map>().map((row) => Map<String, dynamic>.from(row)).where((row) =>
+              row['bank'] == 'pyq' || (row['exam']?.toString().contains('cse_prelims') ?? false)).toList()
+          : <Map<String, dynamic>>[];
+      final parsedQuestions = questionRows is List
+          ? questionRows.whereType<Map>().map((row) => Map<String, dynamic>.from(row)).toList()
+          : <Map<String, dynamic>>[];
+      final cursor = questionJson is Map ? (questionJson['nextCursor'] ?? questionJson['next_cursor'])?.toString() : null;
+
+      await _saveCache(parsedPapers, parsedQuestions, cursor);
       if (!mounted) return;
       setState(() {
-        papers = paperRows is List
-            ? paperRows.whereType<Map>().map((row) => Map<String, dynamic>.from(row)).where((row) =>
-                row['bank'] == 'pyq' || (row['exam']?.toString().contains('cse_prelims') ?? false)).toList()
-            : [];
-        questions = questionRows is List
-            ? questionRows.whereType<Map>().map((row) => Map<String, dynamic>.from(row)).toList()
-            : [];
-        nextCursor = questionJson is Map ? (questionJson['nextCursor'] ?? questionJson['next_cursor'])?.toString() : null;
+        papers = parsedPapers;
+        questions = parsedQuestions;
+        nextCursor = cursor;
+        lastUpdatedAt = DateTime.now();
+        showingCachedData = false;
         loading = false;
       });
     } catch (exception) {
+      final restored = await _restoreCachedData();
       if (!mounted) return;
       setState(() {
         loading = false;
-        error = 'Could not refresh online data. Check your connection. Details: $exception';
+        error = restored
+            ? 'You are offline or the service is unavailable. Showing the last saved question data.'
+            : 'Could not refresh online data. Check your connection and try again. Details: $exception';
       });
+    }
+  }
+
+
+  /// Saves the most recently loaded bank so it remains readable offline.
+  Future<void> _saveCache(
+    List<Map<String, dynamic>> savedPapers,
+    List<Map<String, dynamic>> savedQuestions,
+    String? cursor,
+  ) async {
+    try {
+      final preferences = await SharedPreferences.getInstance();
+      await preferences.setString(cacheKey, jsonEncode({
+        'papers': savedPapers,
+        'questions': savedQuestions,
+        'nextCursor': cursor,
+        'updatedAt': DateTime.now().millisecondsSinceEpoch,
+      }));
+    } catch (_) {
+      // Network results remain usable even if local caching is unavailable.
+    }
+  }
+
+  /// Restores the last successful response when a refresh cannot reach the API.
+  Future<bool> _restoreCachedData() async {
+    try {
+      final preferences = await SharedPreferences.getInstance();
+      final raw = preferences.getString(cacheKey);
+      if (raw == null) return false;
+      final decoded = jsonDecode(raw);
+      if (decoded is! Map) return false;
+
+      final cachedPapers = decoded['papers'];
+      final cachedQuestions = decoded['questions'];
+      if (cachedPapers is! List || cachedQuestions is! List) return false;
+
+      if (!mounted) return false;
+      setState(() {
+        papers = cachedPapers.whereType<Map>().map((row) => Map<String, dynamic>.from(row)).toList();
+        questions = cachedQuestions.whereType<Map>().map((row) => Map<String, dynamic>.from(row)).toList();
+        nextCursor = decoded['nextCursor']?.toString();
+        final timestamp = decoded['updatedAt'];
+        lastUpdatedAt = timestamp is int ? DateTime.fromMillisecondsSinceEpoch(timestamp) : null;
+        showingCachedData = true;
+      });
+      return true;
+    } catch (_) {
+      return false;
     }
   }
 
@@ -100,6 +162,9 @@ class _OnlineBankScreenState extends State<OnlineBankScreen> {
         }
         nextCursor = body is Map ? (body['nextCursor'] ?? body['next_cursor'])?.toString() : null;
         loadingMore = false;
+      });
+      await _saveCache(papers, questions, nextCursor);
+      if (mounted) setState(() {
       });
     } catch (exception) {
       if (mounted) setState(() {
@@ -150,7 +215,9 @@ class _OnlineBankScreenState extends State<OnlineBankScreen> {
               Card(child: ListTile(
                 leading: const Icon(Icons.cloud_done, color: Colors.green),
                 title: Text('${papers.length} papers found'),
-                subtitle: Text('${questions.length} question records loaded from public API'),
+                subtitle: Text(showingCachedData
+                    ? 'Offline copy · last refreshed ${lastUpdatedAt?.toLocal().toString().split('.').first ?? 'date unavailable'}'
+                    : '${questions.length} question records loaded from public API'),
               )),
             const SizedBox(height: 12),
             const Text('Previous-year papers', style: TextStyle(fontSize: 17, fontWeight: FontWeight.bold)),
