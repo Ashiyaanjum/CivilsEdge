@@ -90,7 +90,7 @@ class NoteQuestionPipeline {
   }) async {
     final extracted = await extract(filePath);
     if (!extracted.supported) throw StateError(extracted.message);
-    final jobId = 'note-job-\${DateTime.now().microsecondsSinceEpoch}';
+    final jobId = 'note-job-${DateTime.now().microsecondsSinceEpoch}';
     await _repository.saveGenerationJob(
       id: jobId, sourceType: QuestionSourceType.uploadedNotes,
       sourceReference: 'note://$fileName', subject: subject, topic: topic,
