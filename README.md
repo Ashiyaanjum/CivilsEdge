@@ -38,9 +38,13 @@ lib/
   data/
     models/             Typed domain models and starter question data
   features/
+    dashboard/          Landing page and study shortcuts
     notes/              Local study-file import and management
     practice/           Offline multiple-choice practice
+    progress/           Session progress summary
     question_bank/      Online paper and question catalogue
+  shared/
+    widgets/            Reusable presentation components
   main.dart             Minimal application entry point
 ```
 
