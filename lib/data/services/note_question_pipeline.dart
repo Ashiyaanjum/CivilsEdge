@@ -32,13 +32,17 @@ class NoteQuestionPipeline {
       case 'md':
       case 'csv':
         text = await file.readAsString();
+        break;
       case 'pdf':
         final document = await PDFDoc.fromFile(file);
         text = await document.text;
+        break;
       case 'docx':
         text = await _extractOfficeXml(file, 'word/document.xml', 'w:t');
+        break;
       case 'pptx':
         text = await _extractPresentation(file);
+        break;
       default:
         return const NoteExtractionResult(
           text: '', supported: false,
