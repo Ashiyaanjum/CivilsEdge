@@ -237,7 +237,7 @@ class _NotesScreenState extends State<NotesScreen> {
             SizedBox(height: 8),
             Text('PDF · DOCX · PPTX · TXT · JPG · JPEG · PNG'),
             SizedBox(height: 6),
-            Text('Upload and local storage are enabled. OCR, handwriting recognition, text extraction and AI question generation are not included yet.', style: TextStyle(color: Colors.grey, fontSize: 12)),
+            Text('TXT, MD and CSV files can be sent to the configured AI question generator. PDF/DOCX/PPTX extraction and image OCR are not active yet.', style: TextStyle(color: Colors.grey, fontSize: 12)),
           ]),
         )),
         if (message != null) Padding(padding: const EdgeInsets.symmetric(vertical: 8), child: Text(message!, style: const TextStyle(color: Colors.green))),
