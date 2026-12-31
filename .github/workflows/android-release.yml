@@ -90,7 +90,7 @@ jobs:
           source = re.sub(r'targetSdk\s*=\s*flutter\.targetSdkVersion', 'targetSdk = 36', source)
 
           if 'import java.util.Properties' not in source:
-              source = 'import java.util.Properties\\nimport java.io.FileInputStream\\n\\n' + source
+              source = 'import java.util.Properties\nimport java.io.FileInputStream\n\n' + source
 
           signing_loader = """
           val releaseKeystoreProperties = Properties()
@@ -118,8 +118,8 @@ jobs:
               source = source.replace("    buildTypes {", signing_config + "    buildTypes {", 1)
 
           source, count = re.subn(
-              r'(release\\s*\\{)',
-              r'\\1\\n            signingConfig = signingConfigs.getByName("release")',
+              r'(release\s*\{)',
+              r'\1\n            signingConfig = signingConfigs.getByName("release")',
               source,
               count=1,
           )
