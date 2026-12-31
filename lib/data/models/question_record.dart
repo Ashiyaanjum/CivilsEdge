@@ -47,8 +47,12 @@ class QuestionRecord {
   };
 
   factory QuestionRecord.fromMap(Map<String, Object?> map) {
-    T enumValue<T extends Enum>(List<T> values, Object? value, T fallback) =>
-      values.where((item) => item.name == value).firstOrNull ?? fallback;
+    T enumValue<T extends Enum>(List<T> values, Object? value, T fallback) {
+      for (final item in values) {
+        if (item.name == value) return item;
+      }
+      return fallback;
+    }
     return QuestionRecord(
       id: map['id'] as String, subject: map['subject'] as String,
       topic: map['topic'] as String, subtopic: map['subtopic'] as String? ?? '',
