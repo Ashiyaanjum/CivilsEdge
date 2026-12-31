@@ -104,8 +104,10 @@ class _DynamicQuizScreenState extends State<DynamicQuizScreen> {
   int get _correctCount => _results.values.where((value) => value).length;
   int get _wrongCount => _results.values.where((value) => !value).length;
   int get _unansweredCount => _questions.length - _results.length;
-  double get _negativeMarks => _wrongCount * (_subject == 'CSAT' ? 0.8333333333 : 0.6666666667);
-  double get _score => _correctCount * (_subject == 'CSAT' ? 2.5 : 2.0) - _negativeMarks;
+  // Current multiple-choice scoring uses the GS Paper I scheme. CSAT gets
+  // its own explicit paper blueprint and scoring policy in the next engine phase.
+  double get _negativeMarks => _wrongCount * (2 / 3);
+  double get _score => _correctCount * 2 - _negativeMarks;
 
   Future<void> _submitOrAdvance() async {
     if (_questions.isEmpty) return;
@@ -312,7 +314,7 @@ class _DynamicQuizScreenState extends State<DynamicQuizScreen> {
         _summaryMetric('Wrong', '$_wrongCount', Colors.red),
         _summaryMetric('Unanswered', '$_unansweredCount', Colors.orange),
         _summaryMetric('Negative marks', _negativeMarks.toStringAsFixed(2), Colors.red),
-        _summaryMetric('Estimated score', _score.toStringAsFixed(2), Colors.indigo),
+        _summaryMetric('GS-style score', _score.toStringAsFixed(2), Colors.indigo),
       ]),
       const SizedBox(height: 16),
       const Text('Weak areas to revise', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18)),
@@ -333,10 +335,13 @@ class _DynamicQuizScreenState extends State<DynamicQuizScreen> {
       const SizedBox(height: 12),
       const Text('Question review', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18)),
       ..._questions.map((q) => ListTile(
-        leading: Icon(_results[q.id] == true ? Icons.check_circle : Icons.cancel,
-          color: _results[q.id] == true ? Colors.green : Colors.red),
+        leading: Icon(
+          !_results.containsKey(q.id) ? Icons.radio_button_unchecked :
+          _results[q.id] == true ? Icons.check_circle : Icons.cancel,
+          color: !_results.containsKey(q.id) ? Colors.orange :
+            _results[q.id] == true ? Colors.green : Colors.red),
         title: Text(q.prompt, maxLines: 2, overflow: TextOverflow.ellipsis),
-        subtitle: Text(q.topic),
+        subtitle: Text('${q.topic} · ${!_results.containsKey(q.id) ? 'Unanswered' : _results[q.id]! ? 'Correct' : 'Incorrect'}'),
       )),
       FilledButton(onPressed: _prepareQuiz, child: const Text('Generate another quiz')),
       OutlinedButton(onPressed: () => setState(() {
