@@ -19,7 +19,7 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 350));
     expect(find.text('STARTER PRACTICE'), findsOneWidget);
-    expect(find.textContaining('Which part of the Constitution'), findsOneWidget);
+    expect(find.textContaining('Which Part of the Constitution'), findsOneWidget);
     expect(find.text('Part III'), findsOneWidget);
     expect(find.text('Part IV'), findsOneWidget);
   });
