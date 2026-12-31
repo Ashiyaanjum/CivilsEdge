@@ -127,7 +127,7 @@ class _HomeScreenState extends State<HomeScreen> {
             onPressed: () => showAboutDialog(
               context: context,
               applicationName: 'UPSC Quiz Master',
-              applicationVersion: '1.2.0',
+              applicationVersion: '1.3.0',
               children: [
                 const Text('Online question catalogue and a private, on-device notes library. Internet is required to refresh online data.'),
                 TextButton(
