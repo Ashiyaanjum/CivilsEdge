@@ -42,19 +42,19 @@ class _HomeScreenState extends State<HomeScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final pages = <Widget>[
-      DashboardScreen(
-        answered: answered,
-        correct: correct,
-        onPractice: () => setState(() => selectedTab = 1),
-        onQuestionBank: () => setState(() => selectedTab = 2),
-        onNotes: () => setState(() => selectedTab = 3),
-      ),
-      PracticeScreen(onResult: recordAnswer),
-      const OnlineBankScreen(),
-      const NotesScreen(),
-      ProgressScreen(answered: answered, correct: correct),
-    ];
+    final Widget currentPage = switch (selectedTab) {
+      0 => DashboardScreen(
+          answered: answered,
+          correct: correct,
+          onPractice: () => setState(() => selectedTab = 1),
+          onQuestionBank: () => setState(() => selectedTab = 2),
+          onNotes: () => setState(() => selectedTab = 3),
+        ),
+      1 => PracticeScreen(onResult: recordAnswer),
+      2 => const OnlineBankScreen(),
+      3 => const NotesScreen(),
+      _ => ProgressScreen(answered: answered, correct: correct),
+    };
 
     return Scaffold(
       appBar: AppBar(
@@ -74,7 +74,7 @@ class _HomeScreenState extends State<HomeScreen> {
           ),
         ],
       ),
-      body: SafeArea(child: IndexedStack(index: selectedTab, children: pages)),
+      body: SafeArea(child: currentPage),
       bottomNavigationBar: NavigationBar(
         selectedIndex: selectedTab,
         onDestinationSelected: (index) => setState(() => selectedTab = index),
