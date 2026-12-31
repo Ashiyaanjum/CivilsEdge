@@ -272,3 +272,11 @@ State PSC support is a family of independent exam profiles, not a single generic
 - Search should support both language labels and stable identifiers.
 - Track translation review status and source provenance per content item.
 - Never imply that a question is an official Hindi/English translation unless it is sourced from the official paper.
+
+## Appearance preferences
+
+- Provide System, Light and Dark modes with immediate preview and persistent local preference.
+- Offer selectable, accessible accent palettes while preserving readable contrast and the UPSC Quiz Master brand.
+- Apply semantic theme tokens across screens; avoid hard-coded foreground/background colours in feature widgets.
+- Keep appearance preferences local and available offline.
+- Test theme restoration, switching, text contrast and component states in both brightness modes.
