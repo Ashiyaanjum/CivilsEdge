@@ -64,7 +64,7 @@ jobs:
               plugins.withId("com.android.library") {
                   def androidExtension = extensions.findByName("android")
                   if (androidExtension != null) {
-                      androidExtension.compileSdkVersion(36)
+                      androidExtension.compileSdk = 36
                   }
               }
           }
@@ -76,7 +76,7 @@ jobs:
                   val androidExtension = extensions.findByName("android")
                   if (androidExtension != null) {
                       val setter = androidExtension.javaClass.methods.firstOrNull {
-                          it.name == "setCompileSdkVersion" && it.parameterCount == 1
+                          it.name == "setCompileSdk" && it.parameterCount == 1
                       }
                       setter?.invoke(androidExtension, 36)
                   }
