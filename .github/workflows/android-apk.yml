@@ -44,6 +44,30 @@ jobs:
             sed -i '/<application/i\    <uses-permission android:name="android.permission.INTERNET"/>' "$MANIFEST"
           fi
           sed -i 's/android:label="upsc_quiz_master"/android:label="UPSC Quiz Master"/' "$MANIFEST"
+      - name: Configure release shrinker compatibility
+        working-directory: ${{ env.APP_DIR }}
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+
+          gradle = Path("android/app/build.gradle.kts")
+          source = gradle.read_text()
+          rules = Path("android/app/proguard-rules.pro")
+          existing = rules.read_text() if rules.exists() else ""
+          optional_rule = "-dontwarn com.gemalto.jp2.JP2Decoder"
+          if optional_rule not in existing:
+              rules.write_text(existing.rstrip() + ("\n" if existing.strip() else "") + optional_rule + "\n")
+
+          # PDFBox references this optional JPEG-2000 decoder. It is not
+          # bundled by the app, so suppress only this optional class warning.
+          release = re.search(r'release\s*\{', source)
+          if release and "proguard-rules.pro" not in source:
+              insert = release.end()
+              source = source[:insert] + '\n            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")' + source[insert:]
+              gradle.write_text(source)
+          PY
+
       - name: Generate launcher artwork
         working-directory: ${{ env.APP_DIR }}
         run: |
