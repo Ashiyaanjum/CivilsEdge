@@ -82,8 +82,13 @@ $evidenceText
       final answer = row['correctOption'] as int;
       if (options.length != 4 || answer < 0 || answer >= options.length) continue;
       final formatName = row['format']?.toString();
-      final format = QuestionFormat.values.where((item) => item.name == formatName).firstOrNull
-          ?? QuestionFormat.singleCorrect;
+      var format = QuestionFormat.singleCorrect;
+      for (final candidate in QuestionFormat.values) {
+        if (candidate.name == formatName) {
+          format = candidate;
+          break;
+        }
+      }
       drafts.add(QuestionRecord(
         id: 'draft-ai-${now}-${i + 1}', subject: subject, topic: topic,
         prompt: row['prompt'] as String, options: options, correctOption: answer,
