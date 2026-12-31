@@ -41,6 +41,14 @@ jobs:
             flutter create --platforms=android --org com.upscquizmaster .
           fi
 
+      - name: Set app label and internet permission
+        run: |
+          MANIFEST=android/app/src/main/AndroidManifest.xml
+          if ! grep -q 'android.permission.INTERNET' "$MANIFEST"; then
+            sed -i '/<application/i\\    <uses-permission android:name="android.permission.INTERNET"/>' "$MANIFEST"
+          fi
+          sed -i 's/android:label="upsc_quiz_master"/android:label="UPSC Quiz Master"/' "$MANIFEST"
+
       - name: Configure Android SDK levels
         run: |
           python3 - <<'PY'
