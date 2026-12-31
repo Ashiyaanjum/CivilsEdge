@@ -28,6 +28,7 @@ class QuestionGenerationService {
     required String evidenceText,
     required String sourceTitle,
     required String sourceReference,
+    String? sourceDate,
     required QuestionSourceType sourceType,
     int count = 10,
     QuestionDifficulty difficulty = QuestionDifficulty.moderate,
@@ -88,7 +89,8 @@ $evidenceText
         prompt: row['prompt'] as String, options: options, correctOption: answer,
         explanation: row['explanation'] as String, sourceType: sourceType,
         difficulty: difficulty, format: format, sourceTitle: sourceTitle,
-        sourceReference: sourceReference, reviewStatus: QuestionReviewStatus.pendingReview,
+        sourceReference: sourceReference, sourceDate: sourceDate,
+        reviewStatus: QuestionReviewStatus.pendingReview,
         reviewNote: 'AI draft: verify every statement and answer against cited evidence before activation.',
         createdAt: now, updatedAt: now,
       ));
