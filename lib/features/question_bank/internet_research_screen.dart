@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../../data/services/internet_research_question_pipeline.dart';
 import '../../data/services/question_bank_repository.dart';
 import '../../data/services/question_generation_service.dart';
+import '../../data/models/question_record.dart';
 import 'question_review_screen.dart';
 
 /// Lets learners create source-attributed drafts from public HTTPS reports/articles.
@@ -20,6 +21,7 @@ class _InternetResearchScreenState extends State<InternetResearchScreen> {
   final _generator = QuestionGenerationService();
   DateTime _sourceDate = DateTime.now();
   int _count = 10;
+  QuestionSourceType _sourceType = QuestionSourceType.internetResearch;
   bool _busy = false;
   String? _message;
 
@@ -47,6 +49,7 @@ class _InternetResearchScreenState extends State<InternetResearchScreen> {
         topic: _topic.text.trim(),
         sourceDate: _sourceDate.toIso8601String().substring(0, 10),
         count: _count,
+        sourceType: _sourceType,
       );
       if (!mounted) return;
       setState(() {
@@ -83,6 +86,16 @@ class _InternetResearchScreenState extends State<InternetResearchScreen> {
       },
       icon: const Icon(Icons.calendar_today),
       label: Text('Source date: \${_sourceDate.toIso8601String().substring(0, 10)}'),
+    ),
+    const SizedBox(height: 10),
+    DropdownButtonFormField<QuestionSourceType>(
+      value: _sourceType,
+      decoration: const InputDecoration(labelText: 'Question classification', border: OutlineInputBorder()),
+      items: const [
+        DropdownMenuItem(value: QuestionSourceType.internetResearch, child: Text('Internet-researched')),
+        DropdownMenuItem(value: QuestionSourceType.aiGenerated, child: Text('AI-generated from this evidence')),
+      ],
+      onChanged: _busy ? null : (value) => setState(() => _sourceType = value ?? QuestionSourceType.internetResearch),
     ),
     const SizedBox(height: 10),
     DropdownButtonFormField<int>(
