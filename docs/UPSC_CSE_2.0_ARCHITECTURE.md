@@ -40,6 +40,7 @@ Scope: complete UPSC Civil Services Examination preparation — Prelims, Mains, 
 ### Shared learning
 - Subject → topic → subtopic syllabus navigator.
 - PYQ archive embedded in the app reader / imported local content catalogue.
+- Dedicated Current Affairs & News tab. The Hindu RSS headline/excerpt feeds are attributed, filtered by UPSC syllabus area, and linked to original articles. Times of India is provided as a direct publisher destination until written permission permits app-side RSS aggregation; its published RSS terms prohibit third-party aggregation/display.
 - Daily current affairs with publication date, publisher, source URL, summary and linked syllabus topics.
 - Notes, bookmarks, flashcards, spaced repetition, wrong-answer notebook and revision planner.
 - Search across questions, notes, papers and explanations.
@@ -134,7 +135,9 @@ Near-duplicate detection should combine normalised text, token similarity and se
 - DAF preparation, issue briefs and mock interview journal.
 
 ### Phase 5 — Current affairs and intelligent revision
-- Dated current-affairs feed, source-linked summaries, syllabus mapping, spaced repetition and adaptive study plan.
+- Initial in-app news reader is implemented for attributed The Hindu RSS headlines/excerpts with automated topic mapping and direct article links.
+- Times of India is linked as a required source but is not ingested into the app until written permission is obtained, because its published RSS terms prohibit third-party aggregation/display.
+- Next: editorial relevance scoring, daily digest, saved news notes, Prelims/Mains relevance summaries, syllabus mapping review, spaced repetition and adaptive study plan.
 
 ### Phase 6 — Production release
 - Automated unit, repository, scoring, migration, widget and integration tests.
