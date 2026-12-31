@@ -13,7 +13,8 @@ void main() {
   testWidgets('practice screen displays a question and answer choices', (tester) async {
     await tester.pumpWidget(const UpscQuizMasterApp());
     await tester.tap(find.text('Practice').last);
-    await tester.pumpAndSettle();
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 350));
     expect(find.text('STARTER PRACTICE'), findsOneWidget);
     expect(find.textContaining('Which part of the Constitution'), findsOneWidget);
     expect(find.text('Part III'), findsOneWidget);
