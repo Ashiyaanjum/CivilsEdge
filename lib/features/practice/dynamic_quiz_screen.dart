@@ -24,6 +24,7 @@ class _DynamicQuizScreenState extends State<DynamicQuizScreen> {
   final _customCountController = TextEditingController(text: '50');
   List<QuestionRecord> _questions = [];
   final Map<String, bool> _results = {};
+  final Map<String, int?> _answers = {};
   final Set<String> _bookmarks = {};
   List<int> _optionOrder = [];
   int _index = 0;
@@ -66,6 +67,7 @@ class _DynamicQuizScreenState extends State<DynamicQuizScreen> {
         _questions = questions;
         _bookmarks..clear()..addAll(bookmarks);
         _results.clear();
+        _answers.clear();
         _index = 0;
         _selectedDisplayOption = null;
         _submitted = false;
@@ -100,6 +102,10 @@ class _DynamicQuizScreenState extends State<DynamicQuizScreen> {
   QuestionRecord get _question => _questions[_index];
   bool get _isMock => _mode == DynamicQuizMode.mockTest;
   int get _correctCount => _results.values.where((value) => value).length;
+  int get _wrongCount => _results.values.where((value) => !value).length;
+  int get _unansweredCount => _questions.length - _results.length;
+  double get _negativeMarks => _wrongCount * (_subject == 'CSAT' ? 0.8333333333 : 0.6666666667);
+  double get _score => _correctCount * (_subject == 'CSAT' ? 2.5 : 2.0) - _negativeMarks;
 
   Future<void> _submitOrAdvance() async {
     if (_questions.isEmpty) return;
@@ -110,6 +116,7 @@ class _DynamicQuizScreenState extends State<DynamicQuizScreen> {
       await _repository.recordAttempt(questionId: _question.id,
         selectedOption: originalOption, isCorrect: correct, quizMode: _mode.name);
       _results[_question.id] = correct;
+      _answers[_question.id] = originalOption;
       widget.onResult?.call(_index, correct);
       if (mounted) setState(() => _submitted = true);
       return;
@@ -121,6 +128,7 @@ class _DynamicQuizScreenState extends State<DynamicQuizScreen> {
         await _repository.recordAttempt(questionId: _question.id,
           selectedOption: originalOption, isCorrect: correct, quizMode: _mode.name);
         _results[_question.id] = correct;
+        _answers[_question.id] = originalOption;
         widget.onResult?.call(_index, correct);
       }
     }
@@ -300,6 +308,29 @@ class _DynamicQuizScreenState extends State<DynamicQuizScreen> {
         Text('Questions in this quiz: ${_questions.length}'),
       ]))),
       const SizedBox(height: 14),
+      Wrap(spacing: 8, runSpacing: 8, children: [
+        _summaryMetric('Wrong', '$_wrongCount', Colors.red),
+        _summaryMetric('Unanswered', '$_unansweredCount', Colors.orange),
+        _summaryMetric('Negative marks', _negativeMarks.toStringAsFixed(2), Colors.red),
+        _summaryMetric('Estimated score', _score.toStringAsFixed(2), Colors.indigo),
+      ]),
+      const SizedBox(height: 16),
+      const Text('Weak areas to revise', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18)),
+      ..._topicPerformance().entries.where((entry) => entry.value['accuracy']! < 60).map((entry) => ListTile(
+        leading: const Icon(Icons.priority_high, color: Colors.orange),
+        title: Text(entry.key),
+        subtitle: Text('${entry.value['correct']} correct of ${entry.value['attempted']} attempted · ${entry.value['accuracy']!.toStringAsFixed(0)}% accuracy'),
+      )),
+      if (_topicPerformance().entries.every((entry) => entry.value['accuracy']! >= 60))
+        const Text('No topic fell below 60% accuracy in this attempt.'),
+      const SizedBox(height: 12),
+      const Text('Subject and topic performance', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18)),
+      ..._topicPerformance().entries.map((entry) => ListTile(
+        title: Text(entry.key),
+        subtitle: Text('${entry.value['correct']} / ${entry.value['attempted']} correct'),
+        trailing: Text('${entry.value['accuracy']!.toStringAsFixed(0)}%'),
+      )),
+      const SizedBox(height: 12),
       const Text('Question review', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18)),
       ..._questions.map((q) => ListTile(
         leading: Icon(_results[q.id] == true ? Icons.check_circle : Icons.cancel,
@@ -314,6 +345,30 @@ class _DynamicQuizScreenState extends State<DynamicQuizScreen> {
       }), child: const Text('Change quiz settings')),
     ]);
   }
+
+  Map<String, Map<String, double>> _topicPerformance() {
+    final totals = <String, Map<String, double>>{};
+    for (final question in _questions) {
+      if (!_results.containsKey(question.id)) continue;
+      final key = '${question.subject} · ${question.topic}';
+      final bucket = totals.putIfAbsent(key, () => {'correct': 0, 'attempted': 0, 'accuracy': 0});
+      bucket['attempted'] = bucket['attempted']! + 1;
+      if (_results[question.id] == true) bucket['correct'] = bucket['correct']! + 1;
+    }
+    for (final bucket in totals.values) {
+      bucket['accuracy'] = bucket['attempted'] == 0 ? 0 : bucket['correct']! * 100 / bucket['attempted']!;
+    }
+    return totals;
+  }
+
+  Widget _summaryMetric(String label, String value, Color color) => SizedBox(
+    width: 145,
+    child: Card(child: Padding(padding: const EdgeInsets.all(12), child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [Text(label, style: const TextStyle(fontSize: 12)), const SizedBox(height: 4),
+        Text(value, style: TextStyle(fontSize: 19, fontWeight: FontWeight.bold, color: color))],
+    ))),
+  );
 
   String _sourceLabel(QuestionSourceType source) => switch (source) {
     QuestionSourceType.uploadedNotes => 'Uploaded notes',
