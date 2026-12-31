@@ -164,8 +164,6 @@ class _OnlineBankScreenState extends State<OnlineBankScreen> {
         loadingMore = false;
       });
       await _saveCache(papers, questions, nextCursor);
-      if (mounted) setState(() {
-      });
     } catch (exception) {
       if (mounted) setState(() {
         loadingMore = false;
