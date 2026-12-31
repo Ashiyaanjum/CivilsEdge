@@ -21,8 +21,13 @@ class PublicQuestionMapper {
     final year = int.tryParse((row['year'] ?? row['examYear'] ?? '').toString());
     final paper = (row['paper'] ?? row['exam'] ?? '').toString();
     final reference = (row['sourceUrl'] ?? row['source_url'] ?? row['url'] ?? row['reference'] ?? '').toString();
-    final isCompletePyq = explicitPyq && year != null && paper.isNotEmpty && reference.isNotEmpty;
-    final rawId = row['id'] ?? row['_id'] ?? reference.hashCode;
+    final referenceUri = Uri.tryParse(reference);
+    final host = referenceUri?.host.toLowerCase() ?? '';
+    final officialHost = host == 'upsc.gov.in' || host.endsWith('.upsc.gov.in') ||
+      host == 'ndl.iitkgp.ac.in' || host.endsWith('.iitkgp.ac.in');
+    final isCompletePyq = explicitPyq && year != null && paper.isNotEmpty &&
+      reference.isNotEmpty && officialHost;
+    final rawId = row['id'] ?? row['_id'] ?? _stableHash(prompt);
     return QuestionRecord(
       id: 'public-$rawId',
       subject: (row['subject'] ?? 'Unclassified').toString(),
@@ -40,6 +45,14 @@ class PublicQuestionMapper {
       createdAt: DateTime.now().millisecondsSinceEpoch,
       updatedAt: DateTime.now().millisecondsSinceEpoch,
     );
+  }
+
+  String _stableHash(String value) {
+    var hash = 0x811c9dc5;
+    for (final codeUnit in value.codeUnits) {
+      hash = ((hash ^ codeUnit) * 0x01000193) & 0xffffffff;
+    }
+    return hash.toRadixString(16);
   }
 
   String _first(Map<String, dynamic> row, List<String> keys) {
