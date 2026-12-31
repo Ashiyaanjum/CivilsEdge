@@ -12,6 +12,7 @@ import '../../data/services/question_bank_repository.dart';
 import '../../data/services/public_question_mapper.dart';
 import '../practice/dynamic_quiz_screen.dart';
 import 'question_review_screen.dart';
+import 'internet_research_screen.dart';
 
 /// Displays public paper metadata and the question records returned by the API.
 class OnlineBankScreen extends StatefulWidget {
@@ -273,6 +274,10 @@ class _OnlineBankScreenState extends State<OnlineBankScreen> {
                   builder: (_) => const DynamicQuizScreen())),
                 icon: const Icon(Icons.shuffle), label: const Text('Start random quiz'))),
               const SizedBox(width: 8),
+              IconButton(tooltip: 'Research a public source',
+                onPressed: () => Navigator.push(context, MaterialPageRoute(
+                  builder: (_) => const InternetResearchScreen())),
+                icon: const Icon(Icons.travel_explore)),
               IconButton(tooltip: 'Review new questions',
                 onPressed: () => Navigator.push(context, MaterialPageRoute(
                   builder: (_) => const QuestionReviewScreen())),
