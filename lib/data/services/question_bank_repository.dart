@@ -95,7 +95,7 @@ class QuestionBankRepository {
   }
 
   Future<List<QuestionRecord>> selectQuiz({
-    required int count, String? subject, String? topic, Random? random,
+    required int count, String? subject, String? topic, Random? random, bool revisionOnly = false,
   }) async {
     final questions = await listQuestions(
       subject: subject, topic: topic, status: QuestionReviewStatus.validated);
@@ -106,7 +106,8 @@ class QuestionBankRepository {
     final attempted = attempts.map((r) => r['question_id'] as String).toSet();
     final incorrect = attempts.where((r) => r['was_incorrect'] == 1)
       .map((r) => r['question_id'] as String).toSet();
-    return _selector.select(available: questions, attemptedIds: attempted,
+    final pool = revisionOnly ? questions.where((q) => incorrect.contains(q.id)).toList() : questions;
+    return _selector.select(available: pool, attemptedIds: attempted,
       incorrectIds: incorrect, count: count, random: random,
       subject: subject, topic: topic);
   }
@@ -164,6 +165,14 @@ class QuestionBankRepository {
       WHERE review_status = 'validated' GROUP BY subject, topic ORDER BY subject, topic
     ''');
     return {for (final row in rows) '${row['subject']}::${row['topic']}': row['available'] as int};
+  }
+
+  Future<void> updateReviewStatus(String questionId, QuestionReviewStatus status, {String note = ''}) async {
+    await (await _db).update('questions', {
+      'review_status': status.name,
+      'review_note': note,
+      'updated_at': DateTime.now().millisecondsSinceEpoch,
+    }, where: 'id = ?', whereArgs: [questionId]);
   }
 
   Future<void> saveGenerationJob({
