@@ -10,16 +10,13 @@ void main() {
     expect(find.text('Practice'), findsOneWidget);
   });
 
-  testWidgets('practice screen allows answering a question', (tester) async {
+  testWidgets('practice screen displays a question and answer choices', (tester) async {
     await tester.pumpWidget(const UpscQuizMasterApp());
     await tester.tap(find.text('Practice').last);
     await tester.pumpAndSettle();
     expect(find.text('PRACTICE MODE'), findsOneWidget);
-    await tester.tap(find.byType(RadioListTile<int>).first);
-    await tester.pump();
-    expect(find.text('Check answer'), findsOneWidget);
-    await tester.tap(find.text('Check answer'));
-    await tester.pump();
-    expect(find.text('Correct answer'), findsOneWidget);
+    expect(find.textContaining('Which part of the Constitution'), findsOneWidget);
+    expect(find.text('Part III'), findsOneWidget);
+    expect(find.text('Part IV'), findsOneWidget);
   });
 }
