@@ -31,7 +31,7 @@ class InternetResearchQuestionPipeline {
     }
     final response = await _client.get(uri, headers: {'User-Agent': 'UPSCQuizMaster/1.3 research-reader'})
       .timeout(const Duration(seconds: 30));
-    if (response.statusCode != 200) throw Exception('Source returned HTTP \${response.statusCode}.');
+    if (response.statusCode != 200) throw Exception('Source returned HTTP ${response.statusCode}.');
     if (response.bodyBytes.length > 2 * 1024 * 1024) {
       throw StateError('Source is larger than the 2 MB text research limit.');
     }
@@ -71,7 +71,7 @@ class InternetResearchQuestionPipeline {
       );
       final result = await _repository.insertBatch(drafts);
       await _repository.saveGenerationJob(
-        id: jobId, sourceType: QuestionSourceType.internetResearch,
+        id: jobId, sourceType: sourceType,
         sourceReference: uri.toString(), subject: subject, topic: topic,
         status: 'completed', requestedCount: count, acceptedCount: result.inserted,
       );
