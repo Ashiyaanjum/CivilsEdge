@@ -12,7 +12,7 @@
 - Question-bank dashboard counts and real validated topic availability.
 - Public online question records can be imported when they contain question, options, answer and explanation; imported rows remain pending review.
 - User-selected HTTPS report/article pages can be used as evidence for original question drafts.
-- TXT, MD and CSV notes can be extracted and used as evidence for AI question drafts.
+- Selectable text from PDF, DOCX, PPTX, TXT, MD and CSV notes can be extracted and used as evidence for AI question drafts. Image-only scans still need OCR.
 
 ## AI provider configuration
 
@@ -47,7 +47,7 @@ This is a first implementation increment, not full completion of the Module 14 a
 
 1. The bundled validated question pool is still only the 20 original curated starter questions. Existing topics therefore do not yet meet the 50-question target.
 2. AI generation requires a reachable configured Ollama/OpenAI-compatible endpoint. The app does not bundle a language model.
-3. Note-to-question extraction currently supports TXT, MD and CSV only. PDF, DOCX, PPTX parsing and image/handwriting OCR are not yet implemented.
+3. Note-to-question extraction supports selectable text in PDF, DOCX, PPTX, TXT, MD and CSV. Scanned PDF/image OCR and handwriting recognition are not yet implemented.
 4. The public question API is a third-party source. Its completeness, licensing, answer-key accuracy and official PYQ status are not guaranteed.
 5. Public-source research currently accepts a user-supplied HTTPS HTML page. Automated source discovery, RSS ingestion and background current-affairs monitoring are not yet implemented.
 6. The review gate is manual; automated independent fact-checking, statement-by-statement evidence checks and semantic duplicate detection are not yet available.
