@@ -8,9 +8,18 @@ void main() {
     SharedPreferences.setMockInitialValues({});
     await tester.pumpWidget(const UpscQuizMasterApp());
     expect(find.text('UPSC Quiz Master'), findsOneWidget);
-    expect(find.text('Build your UPSC edge.'), findsOneWidget);
+    expect(find.textContaining('Your UPSC journey'), findsOneWidget);
     expect(find.text('Question bank'), findsOneWidget);
     expect(find.text('My notes'), findsOneWidget);
+  });
+
+  testWidgets('news section is reachable from the main navigation', (tester) async {
+    SharedPreferences.setMockInitialValues({});
+    await tester.pumpWidget(const UpscQuizMasterApp());
+    await tester.tap(find.text('News').last);
+    await tester.pump();
+    expect(find.text('Current Affairs & News'), findsOneWidget);
+    expect(find.text('Required publishers'), findsOneWidget);
   });
 
   testWidgets('practice screen displays a question and answer choices', (tester) async {
