@@ -39,7 +39,7 @@ void main() {
       final issues = validator.validate(invalid);
       expect(issues, contains('Correct answer index is outside the option range.'));
       expect(issues.any((issue) => issue.contains('Duplicate answer options')), isTrue);
-      expect(issues.any((issue) => issue.contains('explanation')), isTrue);
+      expect(issues.any((issue) => issue.toLowerCase().contains('explanation')), isTrue);
       expect(issues.any((issue) => issue.contains('examination year')), isTrue);
     });
   });
