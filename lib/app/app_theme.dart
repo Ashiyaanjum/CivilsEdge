@@ -65,7 +65,7 @@ abstract final class AppTheme {
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15)),
         ),
       ),
-      chipTheme: scheme.chipTheme.copyWith(
+      chipTheme: ChipThemeData(
         backgroundColor: softSage,
         side: BorderSide.none,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
