@@ -98,10 +98,10 @@ jobs:
           if marker not in source:
               source += """
 
-          // Set Android library plugin compile SDK before evaluation.
-          subprojects {
-              plugins.withId("com.android.library") {
-                  val androidExtension = extensions.findByName("android")
+          // Apply the final SDK value after plugin build scripts have configured libraries.
+          gradle.projectsEvaluated {
+              rootProject.subprojects.forEach { subproject ->
+                  val androidExtension = subproject.extensions.findByName("android")
                   if (androidExtension != null) {
                       val setter = androidExtension.javaClass.methods.firstOrNull {
                           it.name == "setCompileSdk" && it.parameterCount == 1
