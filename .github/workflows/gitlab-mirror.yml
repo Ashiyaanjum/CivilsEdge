@@ -34,12 +34,12 @@ jobs:
           test -n "$GITLAB_TOKEN" || { echo "::error::Missing GITLAB_MIRROR_TOKEN secret"; exit 1; }
           test -n "$GITLAB_PROJECT_PATH" || { echo "::error::Missing GITLAB_PROJECT_PATH repository variable"; exit 1; }
 
-      - name: Push branches and tags to GitLab
+      - name: Push all fetched branches and tags to GitLab
         env:
           GITLAB_TOKEN: ${{ secrets.GITLAB_MIRROR_TOKEN }}
           GITLAB_PROJECT_PATH: ${{ vars.GITLAB_PROJECT_PATH }}
         run: |
           set -euo pipefail
           git remote add gitlab "https://oauth2:${GITLAB_TOKEN}@gitlab.com/${GITLAB_PROJECT_PATH}.git"
-          git push gitlab --all
+          git push gitlab '+refs/remotes/origin/*:refs/heads/*'
           git push gitlab --tags
