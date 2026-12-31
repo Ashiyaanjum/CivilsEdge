@@ -49,3 +49,15 @@ lib/
 ```
 
 Feature screens own their presentation and feature-specific behaviour. Shared models, endpoint constants and theme values live outside the screens so they can be reused and tested independently. New functionality should follow the same structure rather than expanding the entry point.
+
+## DevOps and release automation
+
+- `.github/workflows/android-ci.yml`: pull-request and main-branch CI for formatting, static analysis, tests and a debug APK.
+- `.github/workflows/android-apk.yml`: existing downloadable APK build workflow.
+- `.github/workflows/android-release.yml`: signed release APK and Play-ready AAB workflow, with optional draft upload to a selected Play track.
+- `.github/dependabot.yml`: weekly GitHub Actions and Dart/Flutter dependency update checks.
+- `docs/ANDROID_RELEASE.md`: signing setup, GitHub secrets, versioning and Play Console release procedure.
+- `docs/PLAY_STORE_LISTING.md`: store copy and asset checklist.
+- `PRIVACY_POLICY.md`: privacy policy draft that must be completed and hosted publicly before Play submission.
+
+See [Android release documentation](docs/ANDROID_RELEASE.md) before creating a signed release. Never commit signing keys or service-account credentials.
