@@ -125,7 +125,7 @@ class OnlineBankScreen extends StatefulWidget {
   State<OnlineBankScreen> createState() => _OnlineBankScreenState();
 }
 class _OnlineBankScreenState extends State<OnlineBankScreen> {
-  bool loading = false; String? error; String search = '';
+  bool loading = false; bool loadingMore = false; String? error; String? nextCursor; String search = '';
   List<Map<String, dynamic>> papers = []; List<Map<String, dynamic>> questions = [];
   final controller = TextEditingController();
   @override
@@ -147,11 +147,31 @@ class _OnlineBankScreenState extends State<OnlineBankScreen> {
       setState(() {
         papers = pl is List ? pl.whereType<Map>().map((e) => Map<String, dynamic>.from(e)).where((e) => e['bank'] == 'pyq' || (e['exam']?.toString().contains('cse_prelims') ?? false)).toList() : [];
         questions = ql is List ? ql.whereType<Map>().map((e) => Map<String, dynamic>.from(e)).toList() : [];
+        nextCursor = qj is Map ? (qj['nextCursor'] ?? qj['next_cursor'])?.toString() : null;
         loading = false;
       });
     } catch (e) {
       if (!mounted) return;
       setState(() { loading = false; error = 'Could not refresh online data. Check your connection. Details: ' + e.toString(); });
+    }
+  }
+  Future<void> loadMore() async {
+    if (loadingMore || nextCursor == null || nextCursor!.isEmpty) return;
+    setState(() => loadingMore = true);
+    try {
+      final uri = Uri.https('cortexdesk.in', '/api/open/questions', {'limit': '100', 'cursor': nextCursor!});
+      final response = await http.get(uri).timeout(const Duration(seconds: 25));
+      if (response.statusCode != 200) throw Exception('HTTP ' + response.statusCode.toString());
+      final body = jsonDecode(response.body);
+      final rows = body is Map ? (body['questions'] ?? body['items'] ?? body['data'] ?? []) : body;
+      if (!mounted) return;
+      setState(() {
+        if (rows is List) questions.addAll(rows.whereType<Map>().map((e) => Map<String, dynamic>.from(e)));
+        nextCursor = body is Map ? (body['nextCursor'] ?? body['next_cursor'])?.toString() : null;
+        loadingMore = false;
+      });
+    } catch (e) {
+      if (mounted) setState(() { loadingMore = false; error = 'Could not load the next question batch: ' + e.toString(); });
     }
   }
   String questionText(Map<String, dynamic> q) => (q['question'] ?? q['questionText'] ?? q['prompt'] ?? q['stem'] ?? q['text'] ?? '').toString();
@@ -179,6 +199,7 @@ class _OnlineBankScreenState extends State<OnlineBankScreen> {
       Text(questionText(q).isEmpty ? 'Question record without a recognised text field' : questionText(q), style: const TextStyle(fontWeight: FontWeight.w600)),
       const SizedBox(height: 5), Text('Year: ' + (q['year'] ?? 'Not supplied').toString() + ' · Subject: ' + (q['subject'] ?? 'Not classified').toString(), style: const TextStyle(color: Colors.grey, fontSize: 12)),
     ])))),
+    if (nextCursor != null && nextCursor!.isNotEmpty) Padding(padding: const EdgeInsets.symmetric(vertical: 8), child: OutlinedButton.icon(onPressed: loadingMore ? null : loadMore, icon: loadingMore ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2)) : const Icon(Icons.expand_more), label: const Text('Load next 100 questions'))),
     const SizedBox(height: 12), const Text('Official and archival sources', style: TextStyle(fontSize: 17, fontWeight: FontWeight.bold)),
     ListTile(leading: const Icon(Icons.account_balance), title: const Text('UPSC official previous exam details'), subtitle: const Text('Official question papers and notices'), trailing: const Icon(Icons.open_in_new), onTap: () => openLink(officialPapersUrl)),
     ListTile(leading: const Icon(Icons.library_books), title: const Text('National Digital Library of India'), subtitle: const Text('Prelims archive from 2009 onward'), trailing: const Icon(Icons.open_in_new), onTap: () => openLink(ndliUrl)),
