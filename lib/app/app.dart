@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../core/theme/app_colors.dart';
+import 'app_theme.dart';
 import '../features/notes/notes_screen.dart';
 import '../features/practice/practice_screen.dart';
 import '../features/question_bank/online_bank_screen.dart';
@@ -10,11 +10,13 @@ class UpscQuizMasterApp extends StatelessWidget {
   const UpscQuizMasterApp({super.key});
   @override
   Widget build(BuildContext context) => MaterialApp(
-    title: 'UPSC Quiz Master', debugShowCheckedModeBanner: false,
-    theme: ThemeData(colorScheme: ColorScheme.fromSeed(seedColor: navy), useMaterial3: true, scaffoldBackgroundColor: const Color(0xFFF5F7FB), appBarTheme: const AppBarTheme(backgroundColor: Colors.white, foregroundColor: navy, elevation: 0)),
-    darkTheme: ThemeData(colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xFF8EAFE0), brightness: Brightness.dark), useMaterial3: true),
-    themeMode: ThemeMode.system, home: const HomeScreen(),
-  );
+        title: 'UPSC Quiz Master',
+        debugShowCheckedModeBanner: false,
+        theme: AppTheme.light,
+        darkTheme: AppTheme.dark,
+        themeMode: ThemeMode.system,
+        home: const HomeScreen(),
+      );
 }
 
 class HomeScreen extends StatefulWidget {
