@@ -83,3 +83,7 @@ The 2.0 product architecture now includes the complete Prelims, Mains, Essay, Op
 - Strong offline support is required for downloaded content, notes, attempts, bookmarks, revision and local progress. News refresh, cloud AI and video rendering need connectivity.
 
 The bilingual optional-subject domain model and searchable catalogue are implemented under `lib/features/learning/domain/`, with tests in `test/optional_subject_catalogue_test.dart`. The remaining bilingual UI, State PSC profile workflows and offline pack/sync implementation are still in progress.
+
+## Appearance and personalization
+
+The app now includes a persistent appearance panel with System, Light and Dark display modes and five selectable colour palettes (Navy & Gold, Sage, Terracotta, Plum and Ocean). Preferences are stored locally on the device and restored at launch. The logo and content styling remain separate from the selected accent palette.
