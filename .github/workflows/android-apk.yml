@@ -44,6 +44,12 @@ jobs:
             sed -i '/<application/i\    <uses-permission android:name="android.permission.INTERNET"/>' "$MANIFEST"
           fi
           sed -i 's/android:label="upsc_quiz_master"/android:label="UPSC Quiz Master"/' "$MANIFEST"
+      - name: Generate launcher artwork
+        working-directory: ${{ env.APP_DIR }}
+        run: |
+          python3 -m venv .icon-venv
+          .icon-venv/bin/pip install Pillow
+          .icon-venv/bin/python tool/generate_launcher_assets.py
       - name: Raise Android plugin compile SDK to 36
         working-directory: ${{ env.APP_DIR }}
         shell: bash
@@ -91,6 +97,9 @@ jobs:
           print(f"Applied compileSdk 36 override in {p}")
           PY
       - name: Resolve dependencies
+      - name: Generate Android launcher icons
+        run: dart run flutter_launcher_icons
+
         working-directory: ${{ env.APP_DIR }}
         run: flutter pub get
       - name: Static analysis
