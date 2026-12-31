@@ -84,6 +84,36 @@ jobs:
           fi
           sed -i 's/android:label="upsc_quiz_master"/android:label="UPSC Quiz Master"/' "$MANIFEST"
 
+      - name: Configure Android library plugin SDK
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+
+          root = Path("android/build.gradle.kts")
+          if not root.exists():
+              raise SystemExit("Android root Gradle Kotlin file is missing.")
+
+          source = root.read_text()
+          marker = "Set Android library plugin compile SDK before evaluation"
+          if marker not in source:
+              source += """
+
+          // Set Android library plugin compile SDK before evaluation.
+          subprojects {
+              plugins.withId("com.android.library") {
+                  val androidExtension = extensions.findByName("android")
+                  if (androidExtension != null) {
+                      val setter = androidExtension.javaClass.methods.firstOrNull {
+                          it.name == "setCompileSdkVersion" && it.parameterCount == 1
+                      }
+                      setter?.invoke(androidExtension, 36)
+                  }
+              }
+          }
+          """
+              root.write_text(source)
+          PY
+
       - name: Configure SDK levels and release signing
         env:
           KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
