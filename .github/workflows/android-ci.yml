@@ -78,9 +78,9 @@ jobs:
           if "compileSdkVersion(36)" not in text:
               text += """
 
-          // Keep Android library plugins aligned with the app SDK level.
+          // Set the SDK as soon as each Android library plugin is applied.
           subprojects {
-              afterEvaluate {
+              plugins.withId("com.android.library") {
                   val androidExtension = extensions.findByName("android")
                   if (androidExtension != null) {
                       val setter = androidExtension.javaClass.methods.firstOrNull {
