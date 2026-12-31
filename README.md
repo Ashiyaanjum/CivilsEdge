@@ -14,7 +14,7 @@ Android-first Flutter app for UPSC Civil Services Prelims preparation.
 ## Important limitations
 - The online bank depends on the third-party public API and currently loads a bounded first batch; it does not guarantee every historical question is indexed.
 - Verify all questions and answer keys against official UPSC papers and keys.
-- Notes upload and local storage are implemented. OCR, handwriting recognition, document text extraction, AI question generation from notes, persistent practice history, mock exams, spaced repetition and backup/restore are not implemented yet.
+- Notes upload and local storage are implemented. OCR, handwriting recognition, document text extraction, AI question generation from notes, detailed answer history, mock exams, spaced repetition and backup/restore are not implemented yet. Attempted and correct totals are persisted locally.
 - Network access is required to refresh online question data. Uploaded notes remain on the device.
 
 ## Data sources
