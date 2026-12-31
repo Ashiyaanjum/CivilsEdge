@@ -74,3 +74,12 @@ See [Module 14 question-bank design and current gaps](docs/MODULE_14_QUESTION_BA
 
 ### Complete preparation platform roadmap
 The 2.0 product architecture now includes the complete Prelims, Mains, Essay, Optional and Interview preparation scope; syllabus learning and skill trainers; study planning; readiness analytics distinct from syllabus completion; interactive map and reference explorers; a grounded AI mentor; and an **Explain-this-to-me video studio**. Learners will be able to describe a confusing topic or question and request a simple vertical explainer in anime/cartoon, motion-graphics, whiteboard, infographic, map-animation or other styles, with language and duration choices, captions, source references, script preview and a follow-up quiz. Video generation is a planned feature, not yet shipped. Its full learner journey, anime/cartoon and other visual styles, source-grounding, script/storyboard preview, asynchronous rendering, local/cloud options, privacy/cost consent, captions, retry/cancel behaviour and post-video quizzes are specified in [the explainer video studio specification](docs/EXPLAINER_VIDEO_STUDIO.md). The complete product plan also covers syllabus learning, Prelims GS/CSAT, authentic PYQs, Mains answer writing, Essay, Optional, Interview, current affairs, skill trainers, maps/reference explorers, study planner, revision, AI mentor and evidence-based readiness analytics. See [the product architecture](docs/UPSC_CSE_2.0_ARCHITECTURE.md).
+
+## Confirmed product decisions
+
+- English and Hindi are the first product languages.
+- UPSC CSE is the first full exam track; State PSC support will use separately verified state/commission profiles.
+- The optional-subject selector has a bilingual catalogue covering general and literature choices. Catalogue availability does not imply that all subject lessons or PYQs have shipped.
+- Strong offline support is required for downloaded content, notes, attempts, bookmarks, revision and local progress. News refresh, cloud AI and video rendering need connectivity.
+
+The bilingual optional-subject domain model and searchable catalogue are implemented under `lib/features/learning/domain/`, with tests in `test/optional_subject_catalogue_test.dart`. The remaining bilingual UI, State PSC profile workflows and offline pack/sync implementation are still in progress.
