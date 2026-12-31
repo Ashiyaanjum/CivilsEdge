@@ -152,7 +152,7 @@ class _NotesScreenState extends State<NotesScreen> {
       final selection = await FilePicker.platform.pickFiles(
         allowMultiple: true,
         type: FileType.custom,
-        allowedExtensions: ['pdf', 'docx', 'pptx', 'txt', 'jpg', 'jpeg', 'png'],
+        allowedExtensions: ['pdf', 'docx', 'pptx', 'txt', 'md', 'csv', 'jpg', 'jpeg', 'png'],
       );
       if (selection == null) return;
 
@@ -235,7 +235,7 @@ class _NotesScreenState extends State<NotesScreen> {
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: const [
             Row(children: [Icon(Icons.folder_copy_outlined), SizedBox(width: 8), Text('Supported formats', style: TextStyle(fontWeight: FontWeight.bold))]),
             SizedBox(height: 8),
-            Text('PDF · DOCX · PPTX · TXT · JPG · JPEG · PNG'),
+            Text('PDF · DOCX · PPTX · TXT · MD · CSV · JPG · JPEG · PNG'),
             SizedBox(height: 6),
             Text('TXT, MD and CSV files can be sent to the configured AI question generator. PDF/DOCX/PPTX extraction and image OCR are not active yet.', style: TextStyle(color: Colors.grey, fontSize: 12)),
           ]),
