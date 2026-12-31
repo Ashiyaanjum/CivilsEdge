@@ -6,6 +6,12 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../core/constants/app_constants.dart';
+import '../../data/models/starter_question_records.dart';
+import '../../data/models/question_record.dart';
+import '../../data/services/question_bank_repository.dart';
+import '../../data/services/public_question_mapper.dart';
+import '../practice/dynamic_quiz_screen.dart';
+import 'question_review_screen.dart';
 
 /// Displays public paper metadata and the question records returned by the API.
 class OnlineBankScreen extends StatefulWidget {
@@ -27,16 +33,38 @@ class _OnlineBankScreenState extends State<OnlineBankScreen> {
   List<Map<String, dynamic>> papers = [];
   List<Map<String, dynamic>> questions = [];
   final controller = TextEditingController();
+  final localRepository = QuestionBankRepository();
+  Map<String, int> localCounts = {};
+  Map<String, int> topicCounts = {};
+  bool localLoading = true;
 
   @override
   void initState() {
     super.initState();
+    _loadLocalQuestionBank();
     refresh();
+  }
+
+  Future<void> _loadLocalQuestionBank() async {
+    try {
+      await localRepository.seedIfEmpty(buildStarterQuestionRecords());
+      final counts = await localRepository.dashboardCounts();
+      final topics = await localRepository.topicAvailability();
+      if (!mounted) return;
+      setState(() {
+        localCounts = counts;
+        topicCounts = topics;
+        localLoading = false;
+      });
+    } catch (_) {
+      if (mounted) setState(() => localLoading = false);
+    }
   }
 
   @override
   void dispose() {
     controller.dispose();
+    localRepository.close();
     super.dispose();
   }
 
@@ -73,6 +101,10 @@ class _OnlineBankScreenState extends State<OnlineBankScreen> {
           : <Map<String, dynamic>>[];
       final cursor = questionJson is Map ? (questionJson['nextCursor'] ?? questionJson['next_cursor'])?.toString() : null;
 
+      const mapper = PublicQuestionMapper();
+      final drafts = parsedQuestions.map(mapper.map).whereType<QuestionRecord>().toList();
+      if (drafts.isNotEmpty) await localRepository.insertBatch(drafts);
+      await _loadLocalQuestionBank();
       await _saveCache(parsedPapers, parsedQuestions, cursor);
       if (!mounted) return;
       setState(() {
@@ -179,6 +211,47 @@ class _OnlineBankScreenState extends State<OnlineBankScreen> {
       .where((question) => questionText(question).toLowerCase().contains(search.toLowerCase()))
       .toList();
 
+  Widget _buildLocalQuestionSummary() {
+    if (localLoading) return const Card(
+      child: ListTile(leading: CircularProgressIndicator(), title: Text('Preparing local question bank...')));
+    final validated = localCounts['validated'] ?? 0;
+    final pending = localCounts['pending'] ?? 0;
+    final recent = localCounts['newlyAdded'] ?? 0;
+    return Card(child: Padding(
+      padding: const EdgeInsets.all(14),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        const Text('Your dynamic question bank', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 17)),
+        const SizedBox(height: 8),
+        Wrap(spacing: 8, runSpacing: 6, children: [
+          Chip(label: Text('$validated validated')),
+          Chip(label: Text('$pending awaiting review')),
+          Chip(label: Text('$recent added in 7 days')),
+        ]),
+        const Text('Question sources', style: TextStyle(fontWeight: FontWeight.w600)),
+        Text('Uploaded notes: \${localCounts['uploadedNotes'] ?? 0} · AI drafts: \${localCounts['aiGenerated'] ?? 0}'),
+        Text('Internet research: \${localCounts['internetResearch'] ?? 0} · Authentic PYQs: \${localCounts['authenticPyq'] ?? 0}'),
+        const SizedBox(height: 8),
+        const Text('Validated questions by topic (target: 50)', style: TextStyle(fontWeight: FontWeight.w600)),
+        if (topicCounts.isEmpty)
+          const Text('No topic has enough reviewed content yet.', style: TextStyle(color: Colors.grey, fontSize: 12)),
+        ...topicCounts.entries.map((entry) {
+          final parts = entry.key.split('::');
+          final count = entry.value;
+          final remaining = (50 - count).clamp(0, 50);
+          return ListTile(
+            dense: true,
+            contentPadding: EdgeInsets.zero,
+            title: Text(parts.length > 1 ? '\${parts[0]} · \${parts[1]}' : entry.key),
+            subtitle: Text(remaining == 0 ? '50+ validated questions' : '$count available · $remaining more needed'),
+            trailing: Text('$count / 50', style: const TextStyle(fontWeight: FontWeight.bold)),
+          );
+        }),
+        const Text('Counts show validated questions only. Pending drafts and unverified public records are excluded.',
+          style: TextStyle(color: Colors.grey, fontSize: 11)),
+      ]),
+    ));
+  }
+
   Future<void> openLink(String value) async {
     if (value.isEmpty) return;
     final uri = Uri.parse(value.startsWith('http') ? value : '$apiRoot$value');
@@ -194,6 +267,19 @@ class _OnlineBankScreenState extends State<OnlineBankScreen> {
         child: ListView(
           padding: const EdgeInsets.all(16),
           children: [
+            Row(children: [
+              Expanded(child: FilledButton.icon(
+                onPressed: () => Navigator.push(context, MaterialPageRoute(
+                  builder: (_) => const DynamicQuizScreen())),
+                icon: const Icon(Icons.shuffle), label: const Text('Start random quiz'))),
+              const SizedBox(width: 8),
+              IconButton(tooltip: 'Review new questions',
+                onPressed: () => Navigator.push(context, MaterialPageRoute(
+                  builder: (_) => const QuestionReviewScreen())),
+                icon: const Icon(Icons.fact_check_outlined)),
+            ]),
+            const SizedBox(height: 10),
+            _buildLocalQuestionSummary(),
             Row(children: [
               const Expanded(child: Text('Online question bank', style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold))),
               IconButton(onPressed: loading ? null : refresh, icon: const Icon(Icons.refresh)),
