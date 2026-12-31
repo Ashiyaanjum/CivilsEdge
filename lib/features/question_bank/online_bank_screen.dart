@@ -228,8 +228,8 @@ class _OnlineBankScreenState extends State<OnlineBankScreen> {
           Chip(label: Text('$recent added in 7 days')),
         ]),
         const Text('Question sources', style: TextStyle(fontWeight: FontWeight.w600)),
-        Text('Uploaded notes: \${localCounts['uploadedNotes'] ?? 0} · AI drafts: \${localCounts['aiGenerated'] ?? 0}'),
-        Text('Internet research: \${localCounts['internetResearch'] ?? 0} · Authentic PYQs: \${localCounts['authenticPyq'] ?? 0}'),
+        Text('Uploaded notes: ${localCounts['uploadedNotes'] ?? 0} · AI drafts: ${localCounts['aiGenerated'] ?? 0}'),
+        Text('Internet research: ${localCounts['internetResearch'] ?? 0} · Authentic PYQs: ${localCounts['authenticPyq'] ?? 0}'),
         const SizedBox(height: 8),
         const Text('Validated questions by topic (target: 50)', style: TextStyle(fontWeight: FontWeight.w600)),
         if (topicCounts.isEmpty)
@@ -241,7 +241,7 @@ class _OnlineBankScreenState extends State<OnlineBankScreen> {
           return ListTile(
             dense: true,
             contentPadding: EdgeInsets.zero,
-            title: Text(parts.length > 1 ? '\${parts[0]} · \${parts[1]}' : entry.key),
+            title: Text(parts.length > 1 ? '${parts[0]} · ${parts[1]}' : entry.key),
             subtitle: Text(remaining == 0 ? '50+ validated questions' : '$count available · $remaining more needed'),
             trailing: Text('$count / 50', style: const TextStyle(fontWeight: FontWeight.bold)),
           );
