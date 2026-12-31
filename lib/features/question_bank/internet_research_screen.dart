@@ -54,7 +54,7 @@ class _InternetResearchScreenState extends State<InternetResearchScreen> {
       if (!mounted) return;
       setState(() {
         _busy = false;
-        _message = '\${result.inserted} draft(s) saved for review. \${result.duplicates} duplicate(s) skipped.';
+        _message = '${result.inserted} draft(s) saved for review. ${result.duplicates} duplicate(s) skipped.';
       });
     } catch (error) {
       if (mounted) setState(() { _busy = false; _message = 'Research generation failed: $error'; });
@@ -85,7 +85,7 @@ class _InternetResearchScreenState extends State<InternetResearchScreen> {
         if (date != null) setState(() => _sourceDate = date);
       },
       icon: const Icon(Icons.calendar_today),
-      label: Text('Source date: \${_sourceDate.toIso8601String().substring(0, 10)}'),
+      label: Text('Source date: ${_sourceDate.toIso8601String().substring(0, 10)}'),
     ),
     const SizedBox(height: 10),
     DropdownButtonFormField<QuestionSourceType>(
