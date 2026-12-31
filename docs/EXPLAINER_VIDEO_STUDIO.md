@@ -133,9 +133,9 @@ Keep generated media private by default. Provide delete controls for the doubt, 
 
 ## Free allowance and paid plans
 
-The launch allowance is **five successful video generations per learner account in total**. A generation is counted only after a render completes and passes the minimum quality check; cancelled, failed or provider-rejected jobs do not consume an allowance. Re-rendering an already completed video after a user edit counts as a new generation and must be shown clearly before confirmation.
+The initial allowance is **up to 20 successful video generations per learner account per day**. The daily allowance resets at the account's configured quota-reset boundary (use a documented, consistent timezone; default to India Standard Time for the India launch). A generation is counted only after a render completes and passes the minimum quality check; cancelled, failed or provider-rejected jobs do not consume an allowance. Re-rendering an already completed video after a user edit counts as a new generation and must be shown clearly before confirmation.
 
-After the five free successful generations, new video renders require an active paid plan. The product must not silently charge, start a trial, or submit a payment. Show plan features, renewal interval, total price and applicable taxes before checkout; require explicit confirmation and provide subscription-management and cancellation paths. Do not invent prices before a payment provider and India-market pricing are approved.
+After the daily 20-generation free allowance is exhausted, additional video renders require an active paid plan or an explicitly approved higher quota. Do not invent prices before a payment provider and India-market pricing are approved. The product must not silently charge, start a trial, or submit a payment. Show plan features, renewal interval, total price and applicable taxes before checkout; require explicit confirmation and provide subscription-management and cancellation paths. Do not invent prices before a payment provider and India-market pricing are approved.
 
 Quota and entitlement enforcement must be server-authoritative once cloud generation and accounts are introduced. The client may display remaining credits but must never be trusted to grant them. Use an atomic reservation/commit/release ledger keyed by account and idempotency key to prevent concurrent requests from bypassing limits. Failed/cancelled jobs release reservations. Keep a clear generation history and receipt trail. Do not use device identifiers as a substitute for account identity or fingerprint users.
 
@@ -145,11 +145,16 @@ The free allowance is five successful videos, not five scripts: script and story
 
 ## Acceptance tests for quota
 
-- A new account sees five free successful video generations available.
+- A learner sees up to 20 successful video generations available for the current quota day.
 - Two simultaneous requests cannot spend the same remaining credit twice.
 - Failed, cancelled and rejected jobs do not consume credits.
 - Successful completion consumes exactly one credit, including retry/idempotency edge cases.
-- A sixth successful render cannot start without a paid entitlement.
+- A 21st successful render cannot start without an active paid entitlement or an explicitly approved higher quota.
 - A user sees the quota impact and any price before starting a paid render.
 - Expired, cancelled, refunded and renewed subscriptions are reflected by server-side entitlement checks.
 - Offline/local script, storyboard, text and diagram paths remain usable after video credits are exhausted.
+
+
+## Daily quota clarification
+
+The initial free quota is **20 successful rendered videos per learner account per quota day**, not 20 script previews. Failed, cancelled or provider-rejected jobs release their reservation and do not count. A completed video counts once. Use an atomic, server-authoritative quota ledger when accounts/cloud rendering are introduced; the client must not be able to reset or increase the quota. Display the remaining daily allowance and reset time clearly. Paid plans may offer additional generations, but exact tiers and prices remain undecided until the provider, operating costs and billing rules are selected.
