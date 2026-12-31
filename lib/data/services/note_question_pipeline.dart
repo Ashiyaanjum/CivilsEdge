@@ -38,12 +38,33 @@ class NoteQuestionPipeline {
   }) async {
     final extracted = await extract(filePath);
     if (!extracted.supported) throw StateError(extracted.message);
-    final drafts = await _generator.generate(
-      subject: subject, topic: topic, evidenceText: extracted.text,
-      sourceTitle: 'Uploaded note: $fileName',
-      sourceReference: 'note://$fileName',
-      sourceType: QuestionSourceType.uploadedNotes, count: count,
+    final jobId = 'note-job-${DateTime.now().microsecondsSinceEpoch}';
+    await _repository.saveGenerationJob(
+      id: jobId, sourceType: QuestionSourceType.uploadedNotes,
+      sourceReference: 'note://$fileName', subject: subject, topic: topic,
+      status: 'running', requestedCount: count,
     );
-    return _repository.insertBatch(drafts);
+    try {
+      final drafts = await _generator.generate(
+        subject: subject, topic: topic, evidenceText: extracted.text,
+        sourceTitle: 'Uploaded note: $fileName',
+        sourceReference: 'note://$fileName',
+        sourceType: QuestionSourceType.uploadedNotes, count: count,
+      );
+      final result = await _repository.insertBatch(drafts);
+      await _repository.saveGenerationJob(
+        id: jobId, sourceType: QuestionSourceType.uploadedNotes,
+        sourceReference: 'note://$fileName', subject: subject, topic: topic,
+        status: 'completed', requestedCount: count, acceptedCount: result.inserted,
+      );
+      return result;
+    } catch (error) {
+      await _repository.saveGenerationJob(
+        id: jobId, sourceType: QuestionSourceType.uploadedNotes,
+        sourceReference: 'note://$fileName', subject: subject, topic: topic,
+        status: 'failed', requestedCount: count, errorMessage: error.toString(),
+      );
+      rethrow;
+    }
   }
 }
