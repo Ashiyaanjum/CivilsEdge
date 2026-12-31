@@ -59,9 +59,9 @@ jobs:
           groovy = Path("android/build.gradle")
           kotlin = Path("android/build.gradle.kts")
           groovy_fix = """
-          // Ensure Android library plugins use API 36 for current AndroidX metadata.
-          subprojects {
-              plugins.withId("com.android.library") {
+          // Apply the final SDK value after plugin build scripts have configured libraries.
+          gradle.projectsEvaluated {
+              subprojects {
                   def androidExtension = extensions.findByName("android")
                   if (androidExtension != null) {
                       androidExtension.compileSdk = 36
@@ -70,10 +70,10 @@ jobs:
           }
           """
           kotlin_fix = """
-          // Ensure Android library plugins use API 36 for current AndroidX metadata.
-          subprojects {
-              plugins.withId("com.android.library") {
-                  val androidExtension = extensions.findByName("android")
+          // Apply the final SDK value after plugin build scripts have configured libraries.
+          gradle.projectsEvaluated {
+              rootProject.subprojects.forEach { subproject ->
+                  val androidExtension = subproject.extensions.findByName("android")
                   if (androidExtension != null) {
                       val setter = androidExtension.javaClass.methods.firstOrNull {
                           it.name == "setCompileSdk" && it.parameterCount == 1
