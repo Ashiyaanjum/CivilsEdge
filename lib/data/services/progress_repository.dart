@@ -10,7 +10,7 @@ class ProgressRepository {
     final preferences = await SharedPreferences.getInstance();
     final answered = preferences.getInt(_answeredKey) ?? 0;
     final correct = preferences.getInt(_correctKey) ?? 0;
-    return (answered: answered, correct: correct.clamp(0, answered));
+    return (answered: answered, correct: correct > answered ? answered : correct);
   }
 
   /// Persists the latest totals on the device.
