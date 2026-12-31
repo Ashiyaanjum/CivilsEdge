@@ -4,8 +4,10 @@ Android-first Flutter app for UPSC Civil Services Prelims preparation.
 
 ## Included in this build
 - Material 3 navy/white interface with system light/dark theme.
-- 20 built-in original practice questions with explanations and subject filters.
-- Online question bank with searchable paginated public records and a local cache for offline viewing.
+- 20 built-in curated practice questions with explanations and subject filters; curated items are not labelled as UPSC PYQs.
+- Dynamic question-bank foundation with a versioned SQLite store, source metadata, review queue, duplicate checks, bookmarks, attempt history, randomised practice, timed mock tests and incorrect-question revision.
+- Public online question records can be imported as pending-review drafts; user-selected HTTPS reports can be used to generate source-attributed question drafts.
+- TXT, MD and CSV notes can be used as evidence for local Ollama / OpenAI-compatible AI question drafts.
 - Previous-year paper catalogue with PDF links when supplied by the data source.
 - Direct links to UPSC's official previous-exam archive and the National Digital Library of India Prelims archive.
 - Local notes library: upload PDF, DOCX, PPTX, TXT, JPG, JPEG and PNG files; files are copied to app-private storage and can be opened or deleted.
@@ -14,7 +16,7 @@ Android-first Flutter app for UPSC Civil Services Prelims preparation.
 ## Important limitations
 - The online bank depends on the third-party public API and currently loads a bounded first batch; it does not guarantee every historical question is indexed.
 - Verify all questions and answer keys against official UPSC papers and keys.
-- Notes upload and local storage are implemented. OCR, handwriting recognition, document text extraction, AI question generation from notes, detailed answer history, mock exams, spaced repetition and backup/restore are not implemented yet. Attempted and correct totals are persisted locally. Online bank responses are cached on-device after a successful refresh.
+- Notes upload and local storage support PDF, DOCX, PPTX, TXT and images. Evidence extraction and AI draft generation currently support TXT, MD and CSV only; PDF/Office extraction and image OCR remain future work. AI generation requires a reachable OpenAI-compatible endpoint (Ollama is supported). Drafts and public records require manual review before activation. Automatic current-affairs discovery, background generation and semantic duplicate checks are not yet implemented. The initial curated pool is 20 questions, so topics do not yet meet the 50-question target. The app shows actual validated counts.
 - Network access is required to refresh online question data. Uploaded notes remain on the device.
 
 ## Data sources
@@ -60,4 +62,4 @@ Feature screens own their presentation and feature-specific behaviour. Shared mo
 - `docs/PLAY_STORE_LISTING.md`: store copy and asset checklist.
 - `PRIVACY_POLICY.md`: privacy policy draft that must be completed and hosted publicly before Play submission.
 
-See [Android release documentation](docs/ANDROID_RELEASE.md) before creating a signed release. Never commit signing keys or service-account credentials.
+See [Module 14 question-bank design and current gaps](docs/MODULE_14_QUESTION_BANK.md) and [Android release documentation](docs/ANDROID_RELEASE.md) before creating a signed release. Never commit signing keys or service-account credentials.
