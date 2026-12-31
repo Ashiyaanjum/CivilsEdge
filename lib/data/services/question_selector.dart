@@ -28,7 +28,7 @@ class QuestionSelector {
     void addBalanced(List<QuestionRecord> source) {
       final buckets = <QuestionDifficulty, List<QuestionRecord>>{
         for (final difficulty in QuestionDifficulty.values)
-          difficulty: source.where((q) => q.difficulty == difficulty).toList()..shuffle(rng),
+          difficulty: (source.where((q) => q.difficulty == difficulty).toList()..shuffle(rng)),
       };
       // A round-robin order avoids a quiz being dominated by one difficulty
       // when the pool has enough variety. Missing levels are simply skipped.
