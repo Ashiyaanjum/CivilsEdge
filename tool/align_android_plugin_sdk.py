@@ -8,6 +8,17 @@ import re
 from pathlib import Path
 
 
+def insert_compile_sdk(source: str, declaration: str) -> str:
+    match = re.search(r"(?m)^(\s*)android\s*\{", source)
+    if match is None:
+        return source
+    indent = match.group(1) + "    "
+    insert_at = source.find("\n", match.start())
+    if insert_at < 0:
+        return source
+    return source[: insert_at + 1] + indent + declaration + "\n" + source[insert_at + 1 :]
+
+
 def patch_gradle_file(path: Path) -> bool:
     source = path.read_text()
     original = source
@@ -25,14 +36,13 @@ def patch_gradle_file(path: Path) -> bool:
                 source,
             )
         if count == 0:
-            match = re.search(r"(?m)^(\s*)android\s*\{", source)
-            if match is None:
-                return False
-            indent = match.group(1) + "    "
-            insert_at = source.find("\n", match.start())
-            if insert_at < 0:
-                return False
-            source = source[: insert_at + 1] + indent + "compileSdk = 36\n" + source[insert_at + 1 :]
+            source, count = re.subn(
+                r"(?m)^(\s*)compileSdkVersion\s+.*$",
+                r"\1compileSdk = 36",
+                source,
+            )
+        if count == 0:
+            source = insert_compile_sdk(source, "compileSdk = 36")
     else:
         source, count = re.subn(
             r"(?m)^(\s*)compileSdkVersion\b.*$",
@@ -41,25 +51,12 @@ def patch_gradle_file(path: Path) -> bool:
         )
         if count == 0:
             source, count = re.subn(
-                r"(?m)^(\s*)compileSdkVersion\s+.*$",
-                r"\1compileSdk = 36",
-                source,
-            )
-        if count == 0:
-            source, count = re.subn(
                 r"(?m)^(\s*)compileSdk\s*=.*$",
                 r"\1compileSdk = 36",
                 source,
             )
         if count == 0:
-            match = re.search(r"(?m)^(\s*)android\s*\{", source)
-            if match is None:
-                return False
-            indent = match.group(1) + "    "
-            insert_at = source.find("\n", match.start())
-            if insert_at < 0:
-                return False
-            source = source[: insert_at + 1] + indent + "compileSdkVersion 36\n" + source[insert_at + 1 :]
+            source = insert_compile_sdk(source, "compileSdkVersion 36")
 
     if source != original:
         path.write_text(source)
@@ -68,7 +65,7 @@ def patch_gradle_file(path: Path) -> bool:
 
 
 def main() -> None:
-    cache_root = Path(os.environ.get("PUB_CACHE", Path.home() / ".pub-cache"))
+    cache_root = Path(os.environ.get("PUB_CACHE", str(Path.home() / ".pub-cache")))
     packages_root = cache_root / "hosted" / "pub.dev"
     if not packages_root.exists():
         raise SystemExit(f"Pub package cache was not found: {packages_root}")
