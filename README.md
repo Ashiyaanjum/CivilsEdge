@@ -4,8 +4,8 @@ Android-first Flutter app for UPSC Civil Services Prelims preparation.
 
 ## Included in this build
 - Material 3 navy/white interface with system light/dark theme.
-- Built-in starter practice questions with explanations.
-- Online question-bank screen requesting public paper metadata and question records from Cortex Desk's open JSON endpoints.
+- 20 built-in original practice questions with explanations and subject filters.
+- Online question bank with searchable paginated public records and a local cache for offline viewing.
 - Previous-year paper catalogue with PDF links when supplied by the data source.
 - Direct links to UPSC's official previous-exam archive and the National Digital Library of India Prelims archive.
 - Local notes library: upload PDF, DOCX, PPTX, TXT, JPG, JPEG and PNG files; files are copied to app-private storage and can be opened or deleted.
@@ -14,7 +14,7 @@ Android-first Flutter app for UPSC Civil Services Prelims preparation.
 ## Important limitations
 - The online bank depends on the third-party public API and currently loads a bounded first batch; it does not guarantee every historical question is indexed.
 - Verify all questions and answer keys against official UPSC papers and keys.
-- Notes upload and local storage are implemented. OCR, handwriting recognition, document text extraction, AI question generation from notes, detailed answer history, mock exams, spaced repetition and backup/restore are not implemented yet. Attempted and correct totals are persisted locally.
+- Notes upload and local storage are implemented. OCR, handwriting recognition, document text extraction, AI question generation from notes, detailed answer history, mock exams, spaced repetition and backup/restore are not implemented yet. Attempted and correct totals are persisted locally. Online bank responses are cached on-device after a successful refresh.
 - Network access is required to refresh online question data. Uploaded notes remain on the device.
 
 ## Data sources
