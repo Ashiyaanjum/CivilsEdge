@@ -64,15 +64,31 @@ android_release_apk:
   script:
     - flutter pub get
     - dart run flutter_launcher_icons
+    - |
+      for name in ANDROID_KEYSTORE_BASE64 ANDROID_KEYSTORE_PASSWORD ANDROID_KEY_ALIAS ANDROID_KEY_PASSWORD; do
+        if [ -z "$(printenv "$name")" ]; then
+          echo "ERROR: Missing protected CI/CD variable: $name"
+          exit 1
+        fi
+      done
+    - mkdir -p android/app
+    - printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 --decode > android/app/upload-keystore.jks
+    - |
+      cat > android/key.properties <<EOF
+      storePassword=$ANDROID_KEYSTORE_PASSWORD
+      keyPassword=$ANDROID_KEY_PASSWORD
+      keyAlias=$ANDROID_KEY_ALIAS
+      storeFile=upload-keystore.jks
+      EOF
     - flutter build apk --release
     - test -s build/app/outputs/flutter-apk/app-release.apk
     - sha256sum build/app/outputs/flutter-apk/app-release.apk > build/app/outputs/flutter-apk/app-release.apk.sha256
   artifacts:
-    name: "upsc-quiz-master-${CI_COMMIT_SHORT_SHA}"
+    name: "civilsedge-${CI_COMMIT_SHORT_SHA}"
     paths:
       - build/app/outputs/flutter-apk/app-release.apk
       - build/app/outputs/flutter-apk/app-release.apk.sha256
     expire_in: 30 days
   rules:
-    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
-    - if: '$CI_COMMIT_TAG'
+    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH && $ANDROID_KEYSTORE_BASE64'
+    - if: '$CI_COMMIT_TAG && $ANDROID_KEYSTORE_BASE64'
