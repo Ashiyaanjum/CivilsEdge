@@ -59,7 +59,7 @@ jobs:
         run: |
           for name in KEYSTORE_BASE64 KEYSTORE_PASSWORD KEY_ALIAS KEY_PASSWORD; do
             if [ -z "${!name}" ]; then
-              echo "::error::Missing GitHub Actions secret: ANDROID_${name#KEYSTORE_}"
+              echo "::error::One or more required ANDROID_KEYSTORE_* secrets are missing."
               exit 1
             fi
           done
@@ -120,8 +120,8 @@ jobs:
 
           gradle = Path("android/app/build.gradle.kts")
           source = gradle.read_text()
-          source = re.sub(r'compileSdk\\s*=\\s*flutter\\.compileSdkVersion', 'compileSdk = 36', source)
-          source = re.sub(r'targetSdk\\s*=\\s*flutter\\.targetSdkVersion', 'targetSdk = 36', source)
+          source = re.sub(r'compileSdk\s*=\s*flutter\.compileSdkVersion', 'compileSdk = 36', source)
+          source = re.sub(r'targetSdk\s*=\s*flutter\.targetSdkVersion', 'targetSdk = 36', source)
           gradle.write_text(source)
           PY
 
