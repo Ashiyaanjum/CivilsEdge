@@ -29,6 +29,25 @@ base64 -w 0 upload-keystore.jks
 
 Store the generated base64 string and passwords as GitHub Actions secrets. Keep an encrypted offline backup of the keystore and credentials. If the upload key is lost, follow Google's upload-key reset process; do not generate a new key for every release.
 
+## GitLab release signing
+
+The GitLab `android_release_apk` job uses the same four signing values as GitHub Actions. Add them under **Project → Settings → CI/CD → Variables** as masked and protected variables:
+
+- `ANDROID_KEYSTORE_BASE64`
+- `ANDROID_KEYSTORE_PASSWORD`
+- `ANDROID_KEY_ALIAS`
+- `ANDROID_KEY_PASSWORD`
+
+Generate the base64 value on the trusted machine holding the keystore:
+
+```bash
+base64 -w 0 ~/upload-keystore/civilsedge-upload.jks
+```
+
+Copy the one-line output directly into the `ANDROID_KEYSTORE_BASE64` variable. Do not put the keystore or the encoded value in the repository. Protect the branch/tag that is allowed to create release artifacts. The GitLab release job intentionally fails if the four variables are missing rather than silently producing a debug-signed distribution artifact.
+
+The local Android build and both CI providers must use the exact same keystore, alias, and passwords. Do not regenerate the key after distributing builds.
+
 ## Google Play setup
 
 1. Create the app in Play Console and confirm the final application ID before the first upload. This workflow currently expects `com.upscquizmaster.upsc_quiz_master`. Package IDs cannot be changed after publication.
