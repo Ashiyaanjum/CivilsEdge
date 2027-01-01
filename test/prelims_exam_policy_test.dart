@@ -14,7 +14,8 @@ void main() {
       expect(policy.qualifyingPercentage, isNull);
     });
 
-    test('deducts one-third of marks assigned to a question for a wrong answer', () {
+    test('deducts one-third of marks assigned to a question for a wrong answer',
+        () {
       final score = policy.score(correct: 60, wrong: 30, unanswered: 10);
       expect(score.positiveMarks, 120);
       expect(score.penaltyMarks, closeTo(20, 0.000001));
@@ -47,11 +48,13 @@ void main() {
 
   test('rejects impossible totals and negative counts', () {
     expect(
-      () => PrelimsExamPolicy.csat.score(correct: 10, wrong: 10, unanswered: 10),
+      () =>
+          PrelimsExamPolicy.csat.score(correct: 10, wrong: 10, unanswered: 10),
       throwsArgumentError,
     );
     expect(
-      () => PrelimsExamPolicy.generalStudiesI.score(correct: -1, wrong: 0, unanswered: 101),
+      () => PrelimsExamPolicy.generalStudiesI
+          .score(correct: -1, wrong: 0, unanswered: 101),
       throwsArgumentError,
     );
   });

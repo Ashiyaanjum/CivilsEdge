@@ -53,7 +53,7 @@ jobs:
           if ! grep -q 'android.permission.INTERNET' "$MANIFEST"; then
             sed -i '/<application/i\    <uses-permission android:name="android.permission.INTERNET"/>' "$MANIFEST"
           fi
-          sed -i 's/android:label="upsc_quiz_master"/android:label="UPSC Quiz Master"/' "$MANIFEST"
+          sed -i 's/android:label="upsc_quiz_master"/android:label="CivilsEdge"/' "$MANIFEST"
 
       - name: Configure Android SDK levels
         run: |

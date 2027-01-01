@@ -35,8 +35,8 @@ void main() {
     });
 
     test('returns an empty list for unavailable feeds', () async {
-      final client = MockClient((request) async =>
-          http.Response('Service unavailable', 503));
+      final client = MockClient(
+          (request) async => http.Response('Service unavailable', 503));
       final service = UpscNewsService(client: client);
       addTearDown(service.dispose);
 

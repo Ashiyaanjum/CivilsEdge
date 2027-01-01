@@ -21,7 +21,9 @@ abstract final class AppTheme {
         elevation: 0,
         centerTitle: false,
         titleTextStyle: TextStyle(
-          color: mutedInk, fontSize: 20, fontWeight: FontWeight.w700,
+          color: mutedInk,
+          fontSize: 20,
+          fontWeight: FontWeight.w700,
         ),
       ),
       cardTheme: CardThemeData(
@@ -48,21 +50,26 @@ abstract final class AppTheme {
           borderRadius: BorderRadius.circular(15),
           borderSide: BorderSide(color: seed, width: 1.5),
         ),
-        contentPadding: const EdgeInsets.symmetric(horizontal: 15, vertical: 14),
+        contentPadding:
+            const EdgeInsets.symmetric(horizontal: 15, vertical: 14),
       ),
       navigationBarTheme: NavigationBarThemeData(
         backgroundColor: warmSurface,
         indicatorColor: scheme.secondaryContainer,
-        labelTextStyle: WidgetStateProperty.resolveWith((states) =>
-          TextStyle(fontSize: 11, fontWeight: states.contains(WidgetState.selected)
-            ? FontWeight.w700 : FontWeight.w500, color: mutedInk)),
+        labelTextStyle: WidgetStateProperty.resolveWith((states) => TextStyle(
+            fontSize: 11,
+            fontWeight: states.contains(WidgetState.selected)
+                ? FontWeight.w700
+                : FontWeight.w500,
+            color: mutedInk)),
       ),
       filledButtonTheme: FilledButtonThemeData(
         style: FilledButton.styleFrom(
           backgroundColor: seed,
           foregroundColor: Colors.white,
           minimumSize: const Size(48, 50),
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15)),
+          shape:
+              RoundedRectangleBorder(borderRadius: BorderRadius.circular(15)),
         ),
       ),
       chipTheme: ChipThemeData(
@@ -120,7 +127,8 @@ abstract final class AppTheme {
           backgroundColor: scheme.primary,
           foregroundColor: scheme.onPrimary,
           minimumSize: const Size(48, 50),
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15)),
+          shape:
+              RoundedRectangleBorder(borderRadius: BorderRadius.circular(15)),
         ),
       ),
       dividerColor: const Color(0xFF34465A),

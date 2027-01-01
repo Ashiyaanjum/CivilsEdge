@@ -72,7 +72,9 @@ class _UpscQuizMasterAppState extends State<UpscQuizMasterApp> {
     } catch (_) {
       if (!mounted) return;
       ScaffoldMessenger.maybeOf(context)?.showSnackBar(
-        const SnackBar(content: Text('Appearance changed, but could not save the preference.')),
+        const SnackBar(
+            content:
+                Text('Appearance changed, but could not save the preference.')),
       );
     }
   }
@@ -162,7 +164,9 @@ class _HomeScreenState extends State<HomeScreen> {
       answered++;
       if (isCorrect) correct++;
     });
-    progressRepository.save(answered: answered, correct: correct).catchError((_) {});
+    progressRepository
+        .save(answered: answered, correct: correct)
+        .catchError((_) {});
   }
 
   Widget _createFeaturePage(int index) => switch (index) {
@@ -188,19 +192,30 @@ class _HomeScreenState extends State<HomeScreen> {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('Appearance', style: Theme.of(context).textTheme.titleLarge),
+                Text('Appearance',
+                    style: Theme.of(context).textTheme.titleLarge),
                 const SizedBox(height: 6),
                 Text('Make your study space feel comfortable.',
-                  style: Theme.of(context).textTheme.bodyMedium),
+                    style: Theme.of(context).textTheme.bodyMedium),
                 const SizedBox(height: 18),
-                Text('Display mode', style: Theme.of(context).textTheme.titleSmall),
+                Text('Display mode',
+                    style: Theme.of(context).textTheme.titleSmall),
                 const SizedBox(height: 8),
                 SegmentedButton<ThemeMode>(
                   showSelectedIcon: false,
                   segments: const [
-                    ButtonSegment(value: ThemeMode.system, icon: Icon(Icons.phone_android), label: Text('System')),
-                    ButtonSegment(value: ThemeMode.light, icon: Icon(Icons.light_mode_outlined), label: Text('Light')),
-                    ButtonSegment(value: ThemeMode.dark, icon: Icon(Icons.dark_mode_outlined), label: Text('Dark')),
+                    ButtonSegment(
+                        value: ThemeMode.system,
+                        icon: Icon(Icons.phone_android),
+                        label: Text('System')),
+                    ButtonSegment(
+                        value: ThemeMode.light,
+                        icon: Icon(Icons.light_mode_outlined),
+                        label: Text('Light')),
+                    ButtonSegment(
+                        value: ThemeMode.dark,
+                        icon: Icon(Icons.dark_mode_outlined),
+                        label: Text('Dark')),
                   ],
                   selected: {selectedMode},
                   onSelectionChanged: (values) {
@@ -209,7 +224,8 @@ class _HomeScreenState extends State<HomeScreen> {
                   },
                 ),
                 const SizedBox(height: 22),
-                Text('Colour theme', style: Theme.of(context).textTheme.titleSmall),
+                Text('Colour theme',
+                    style: Theme.of(context).textTheme.titleSmall),
                 const SizedBox(height: 12),
                 Wrap(
                   spacing: 12,
@@ -228,7 +244,8 @@ class _HomeScreenState extends State<HomeScreen> {
                       child: InkWell(
                         onTap: () {
                           setSheetState(() => selectedPalette = entry.key);
-                          widget.onAppearanceChanged(selectedMode, selectedPalette);
+                          widget.onAppearanceChanged(
+                              selectedMode, selectedPalette);
                         },
                         borderRadius: BorderRadius.circular(30),
                         child: Container(
@@ -238,7 +255,9 @@ class _HomeScreenState extends State<HomeScreen> {
                             color: entry.value,
                             shape: BoxShape.circle,
                             border: Border.all(
-                              color: selected ? Theme.of(context).colorScheme.onSurface : Colors.transparent,
+                              color: selected
+                                  ? Theme.of(context).colorScheme.onSurface
+                                  : Colors.transparent,
                               width: selected ? 3 : 0,
                             ),
                           ),
@@ -252,7 +271,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 ),
                 const SizedBox(height: 10),
                 Text('Your choice is saved on this device.',
-                  style: Theme.of(context).textTheme.bodySmall),
+                    style: Theme.of(context).textTheme.bodySmall),
               ],
             ),
           ),
@@ -288,7 +307,8 @@ class _HomeScreenState extends State<HomeScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('UPSC Quiz Master', style: TextStyle(fontWeight: FontWeight.w800)),
+        title: const Text('UPSC Quiz Master',
+            style: TextStyle(fontWeight: FontWeight.w800)),
         actions: [
           IconButton(
             tooltip: 'Appearance settings',
@@ -302,9 +322,11 @@ class _HomeScreenState extends State<HomeScreen> {
               applicationName: 'UPSC Quiz Master',
               applicationVersion: '2.0.0',
               children: [
-                const Text('Online question catalogue and a private, on-device notes library. Internet is required to refresh online data.'),
+                const Text(
+                    'Online question catalogue and a private, on-device notes library. Internet is required to refresh online data.'),
                 TextButton(
-                  onPressed: () => launchUrl(Uri.parse(privacyPolicyUrl), mode: LaunchMode.externalApplication),
+                  onPressed: () => launchUrl(Uri.parse(privacyPolicyUrl),
+                      mode: LaunchMode.externalApplication),
                   child: const Text('Privacy policy'),
                 ),
               ],
@@ -318,12 +340,30 @@ class _HomeScreenState extends State<HomeScreen> {
         selectedIndex: selectedTab,
         onDestinationSelected: (index) => setState(() => selectedTab = index),
         destinations: const [
-          NavigationDestination(icon: Icon(Icons.dashboard_outlined), selectedIcon: Icon(Icons.dashboard), label: 'Home'),
-          NavigationDestination(icon: Icon(Icons.quiz_outlined), selectedIcon: Icon(Icons.quiz), label: 'Practice'),
-          NavigationDestination(icon: Icon(Icons.cloud_download_outlined), selectedIcon: Icon(Icons.cloud_download), label: 'Question bank'),
-          NavigationDestination(icon: Icon(Icons.note_add_outlined), selectedIcon: Icon(Icons.note_add), label: 'My notes'),
-          NavigationDestination(icon: Icon(Icons.insights_outlined), selectedIcon: Icon(Icons.insights), label: 'Progress'),
-          NavigationDestination(icon: Icon(Icons.newspaper_outlined), selectedIcon: Icon(Icons.newspaper), label: 'News'),
+          NavigationDestination(
+              icon: Icon(Icons.dashboard_outlined),
+              selectedIcon: Icon(Icons.dashboard),
+              label: 'Home'),
+          NavigationDestination(
+              icon: Icon(Icons.quiz_outlined),
+              selectedIcon: Icon(Icons.quiz),
+              label: 'Practice'),
+          NavigationDestination(
+              icon: Icon(Icons.cloud_download_outlined),
+              selectedIcon: Icon(Icons.cloud_download),
+              label: 'Question bank'),
+          NavigationDestination(
+              icon: Icon(Icons.note_add_outlined),
+              selectedIcon: Icon(Icons.note_add),
+              label: 'My notes'),
+          NavigationDestination(
+              icon: Icon(Icons.insights_outlined),
+              selectedIcon: Icon(Icons.insights),
+              label: 'Progress'),
+          NavigationDestination(
+              icon: Icon(Icons.newspaper_outlined),
+              selectedIcon: Icon(Icons.newspaper),
+              label: 'News'),
         ],
       ),
     );

@@ -4,7 +4,11 @@ import '../../core/theme/app_colors.dart';
 
 /// Compact metric card shared by dashboard and progress screens.
 class StatCard extends StatelessWidget {
-  const StatCard({super.key, required this.label, required this.value, required this.icon});
+  const StatCard(
+      {super.key,
+      required this.label,
+      required this.value,
+      required this.icon});
 
   final String label;
   final String value;
@@ -19,8 +23,11 @@ class StatCard extends StatelessWidget {
             children: [
               Icon(icon, color: navy),
               const SizedBox(height: 10),
-              Text(value, style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold)),
-              Text(label, style: const TextStyle(fontSize: 11, color: Colors.grey)),
+              Text(value,
+                  style: const TextStyle(
+                      fontSize: 20, fontWeight: FontWeight.bold)),
+              Text(label,
+                  style: const TextStyle(fontSize: 11, color: Colors.grey)),
             ],
           ),
         ),

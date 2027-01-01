@@ -30,15 +30,19 @@ class QuestionBankDatabase {
       exam_year INTEGER, paper TEXT NOT NULL DEFAULT '', source_date TEXT,
       review_status TEXT NOT NULL, review_note TEXT NOT NULL DEFAULT '',
       created_at INTEGER NOT NULL, updated_at INTEGER NOT NULL)''');
-    await db.execute('CREATE INDEX idx_questions_topic ON questions(subject, topic)');
-    await db.execute('CREATE INDEX idx_questions_status ON questions(review_status)');
-    await db.execute('CREATE INDEX idx_questions_source ON questions(source_type)');
+    await db.execute(
+        'CREATE INDEX idx_questions_topic ON questions(subject, topic)');
+    await db.execute(
+        'CREATE INDEX idx_questions_status ON questions(review_status)');
+    await db
+        .execute('CREATE INDEX idx_questions_source ON questions(source_type)');
     await db.execute('''CREATE TABLE question_attempts (
       id INTEGER PRIMARY KEY AUTOINCREMENT, question_id TEXT NOT NULL,
       selected_option INTEGER NOT NULL, is_correct INTEGER NOT NULL,
       attempted_at INTEGER NOT NULL, quiz_mode TEXT NOT NULL,
       FOREIGN KEY(question_id) REFERENCES questions(id) ON DELETE CASCADE)''');
-    await db.execute('CREATE INDEX idx_attempts_question ON question_attempts(question_id)');
+    await db.execute(
+        'CREATE INDEX idx_attempts_question ON question_attempts(question_id)');
     await db.execute('''CREATE TABLE question_bookmarks (
       question_id TEXT PRIMARY KEY, created_at INTEGER NOT NULL,
       FOREIGN KEY(question_id) REFERENCES questions(id) ON DELETE CASCADE)''');
@@ -54,7 +58,8 @@ class QuestionBankDatabase {
   }
 
   /// Additive-only migrations preserve every existing question and attempt.
-  Future<void> _upgradeSchema(Database db, int oldVersion, int newVersion) async {
+  Future<void> _upgradeSchema(
+      Database db, int oldVersion, int newVersion) async {
     // Future schema versions must add tables/columns here without dropping data.
   }
 

@@ -59,7 +59,7 @@ jobs:
         run: |
           for name in KEYSTORE_BASE64 KEYSTORE_PASSWORD KEY_ALIAS KEY_PASSWORD; do
             if [ -z "${!name}" ]; then
-              echo "::error::Missing GitHub Actions secret: ANDROID_${name#KEYSTORE_}"
+              echo "::error::One or more required ANDROID_KEYSTORE_* secrets are missing."
               exit 1
             fi
           done
@@ -105,7 +105,7 @@ jobs:
           if ! grep -q 'android.permission.INTERNET' "$MANIFEST"; then
             sed -i '/<application/i\    <uses-permission android:name="android.permission.INTERNET"/>' "$MANIFEST"
           fi
-          sed -i 's/android:label="upsc_quiz_master"/android:label="UPSC Quiz Master"/' "$MANIFEST"
+          sed -i 's/android:label="upsc_quiz_master"/android:label="CivilsEdge"/' "$MANIFEST"
 
       - name: Configure SDK levels and release signing
         env:
@@ -119,54 +119,14 @@ jobs:
           import re
 
           gradle = Path("android/app/build.gradle.kts")
-          if not gradle.exists():
-              raise SystemExit("Expected Kotlin Android app Gradle file was not generated.")
-
           source = gradle.read_text()
           source = re.sub(r'compileSdk\s*=\s*flutter\.compileSdkVersion', 'compileSdk = 36', source)
           source = re.sub(r'targetSdk\s*=\s*flutter\.targetSdkVersion', 'targetSdk = 36', source)
-
-          if 'import java.util.Properties' not in source:
-              source = 'import java.util.Properties\nimport java.io.FileInputStream\n\n' + source
-
-          signing_loader = """
-          val releaseKeystoreProperties = Properties()
-          val releaseKeystoreFile = rootProject.file("key.properties")
-          if (releaseKeystoreFile.exists()) {
-              releaseKeystoreProperties.load(FileInputStream(releaseKeystoreFile))
-          }
-
-          """
-          if "val releaseKeystoreProperties" not in source:
-              source = source.replace("android {", signing_loader + "android {", 1)
-
-          signing_config = """
-              signingConfigs {
-                  create("release") {
-                      keyAlias = releaseKeystoreProperties["keyAlias"] as String
-                      keyPassword = releaseKeystoreProperties["keyPassword"] as String
-                      storeFile = file(releaseKeystoreProperties["storeFile"] as String)
-                      storePassword = releaseKeystoreProperties["storePassword"] as String
-                  }
-              }
-
-          """
-          if 'create("release")' not in source:
-              source = source.replace("    buildTypes {", signing_config + "    buildTypes {", 1)
-
-          source, count = re.subn(
-              r'(release\s*\{)',
-              r'\1\n            signingConfig = signingConfigs.getByName("release")',
-              source,
-              count=1,
-          )
-          if count != 1:
-              raise SystemExit("Could not locate the release build type to configure signing.")
-
           gradle.write_text(source)
           PY
 
-          echo "$KEYSTORE_BASE64" | base64 --decode > android/app/upload-keystore.jks
+          mkdir -p android/app
+          printf '%s' "$KEYSTORE_BASE64" | base64 --decode > android/app/upload-keystore.jks
           cat > android/key.properties <<EOF
           storePassword=$KEYSTORE_PASSWORD
           keyPassword=$KEY_PASSWORD

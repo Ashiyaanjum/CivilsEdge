@@ -17,15 +17,18 @@ void main() {
   });
 
   test('offline practice bank covers the core prelims subjects', () {
-    final subjects = starterQuestions.map((question) => question.subject).toSet();
+    final subjects =
+        starterQuestions.map((question) => question.subject).toSet();
 
-    expect(subjects, containsAll([
-      'Indian Polity',
-      'Modern History',
-      'Geography',
-      'Economy',
-      'Environment',
-      'Science and Technology',
-    ]));
+    expect(
+        subjects,
+        containsAll([
+          'Indian Polity',
+          'Modern History',
+          'Geography',
+          'Economy',
+          'Environment',
+          'Science and Technology',
+        ]));
   });
 }

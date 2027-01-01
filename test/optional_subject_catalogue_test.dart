@@ -11,10 +11,14 @@ void main() {
     });
 
     test('contains literature and non-literature choices', () {
-      expect(OptionalSubjectCatalogue.all.any(
-        (item) => item.category == OptionalSubjectCategory.literature), isTrue);
-      expect(OptionalSubjectCatalogue.all.any(
-        (item) => item.category == OptionalSubjectCategory.nonLiterature), isTrue);
+      expect(
+          OptionalSubjectCatalogue.all.any(
+              (item) => item.category == OptionalSubjectCategory.literature),
+          isTrue);
+      expect(
+          OptionalSubjectCatalogue.all.any(
+              (item) => item.category == OptionalSubjectCategory.nonLiterature),
+          isTrue);
     });
 
     test('returns Hindi labels for Hindi locale', () {
@@ -25,7 +29,8 @@ void main() {
     });
 
     test('search finds English and Hindi labels', () {
-      expect(OptionalSubjectCatalogue.search('geography').single.id, 'geography');
+      expect(
+          OptionalSubjectCatalogue.search('geography').single.id, 'geography');
       expect(OptionalSubjectCatalogue.search('इतिहास').single.id, 'history');
     });
 
