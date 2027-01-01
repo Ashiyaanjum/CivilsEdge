@@ -84,8 +84,8 @@ class TopicQuestionCoverage {
   final int validatedQuestionCount;
   final int targetCount;
 
-  int get remaining => (targetCount - validatedQuestionCount).clamp(0, targetCount);
+  int get remaining => (targetCount - validatedQuestionCount).clamp(0, targetCount).toInt();
   bool get targetMet => validatedQuestionCount >= targetCount;
   double get completionRatio =>
-      (validatedQuestionCount / targetCount).clamp(0.0, 1.0);
+      (validatedQuestionCount / targetCount).clamp(0.0, 1.0).toDouble();
 }
